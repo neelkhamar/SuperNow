@@ -19,7 +19,7 @@ const directStorage = {
 };
 
 export default tseslint.config(
-  { ignores: ['.output/', '.wxt/', 'node_modules/', 'docs/', 'test-results/', 'playwright-report/'] },
+  { ignores: ['dist/', '.output/', '.wxt/', 'node_modules/', 'docs/', 'test-results/', 'playwright-report/'] },
   js.configs.recommended,
   { files: ['scripts/**/*.mjs'], languageOptions: { globals: { process: 'readonly' } } },
   {

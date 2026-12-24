@@ -2,6 +2,12 @@
 
 This file lists the changes that users will notice. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- The extension is now built in the `dist` folder instead of `.output`, which a Mac hides.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added

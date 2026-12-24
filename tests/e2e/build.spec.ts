@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const DIST = join(import.meta.dirname, '../../.output/chrome-mv3');
+const DIST = join(import.meta.dirname, '../../dist/chrome-mv3');
 
 // Runs without a browser.
 test('every file of the extension is plain ASCII, as Chrome refuses some characters in scripts', () => {

@@ -11,7 +11,7 @@ import { MockInstance, ORIGIN, mockOptions } from '../mock/instance';
 declare const chrome: typeof browser;
 type TestEvent = { dispatch: (...args: unknown[]) => void };
 
-const DIST = join(import.meta.dirname, '../../.output/chrome-mv3');
+const DIST = join(import.meta.dirname, '../../dist/chrome-mv3');
 export const HOME = `${ORIGIN}/home.do`;
 export const SECOND_HOST = 'second.mock.service-now.com';
 export const SECOND_ORIGIN = `https://${SECOND_HOST}`;
