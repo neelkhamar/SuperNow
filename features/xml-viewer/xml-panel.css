@@ -1,0 +1,90 @@
+.xml-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2147483645;
+  width: min(760px, 100vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  color: var(--ink);
+  border-left: 1px solid var(--line);
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.18);
+  font: var(--font);
+}
+.xml-panel header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 2px 16px;
+}
+.xml-panel h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.xml-id {
+  flex: 1;
+  color: var(--mute);
+  font: 13px var(--mono);
+  overflow-wrap: anywhere;
+}
+.xml-source,
+.xml-status {
+  margin: 0 16px 6px;
+  color: var(--mute);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.xml-status:empty {
+  display: none;
+}
+.xml-status {
+  color: var(--green);
+}
+.xml-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 16px 10px;
+}
+.xml-tools input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  font-size: 14px;
+}
+.xml-count {
+  min-width: 6.5em;
+  color: var(--mute);
+  font-size: 13px;
+  text-align: right;
+}
+.xml-panel button.text {
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 14px;
+}
+.xml-panel button.text:hover,
+.xml-panel button.icon:hover {
+  background: var(--soft);
+}
+.xml-panel button.icon {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 6px;
+}
+.xml-editor {
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+/* Messages go to the bottom while the panel is open, so they never cover its buttons. */
+.app:has(.xml-panel) .toasts {
+  top: auto;
+  bottom: 12px;
+}

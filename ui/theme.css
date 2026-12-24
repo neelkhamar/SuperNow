@@ -1,0 +1,60 @@
+/* Tokens from docs/palette-preview.html. System fonts only: no outside requests. */
+:host,
+:root {
+  color-scheme: light dark;
+  --card: #fff;
+  --ink: #1b2333;
+  --mute: #566078;
+  --line: #dbe0ea;
+  --soft: #eef2ff;
+  --blue: #2f66e0;
+  --key: #2f66e0;
+  --red: #b3182b;
+  --green: #17703c;
+  --info-bg: #e6eeff;
+  --info-ink: #1d47b0;
+  --info-line: #a9c2fa;
+  --error-bg: #ffe9eb;
+  --error-line: #f3aab2;
+  --font: 16px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: ui-monospace, Consolas, 'Cascadia Mono', Menlo, monospace;
+  /* Code editors (ui/code-theme.ts) */
+  --code-tag: #1d4ed8;
+  --code-attribute: #7c3aed;
+  --code-string: #17703c;
+  --code-keyword: #a21caf;
+  --code-number: #b45309;
+  --code-function: #1d4ed8;
+  --code-match: #fde68a;
+  --code-current: #fbbf24;
+  --code-added: #dcfce7;
+  --code-removed: #fee2e2;
+}
+@media (prefers-color-scheme: dark) {
+  :host,
+  :root {
+    --card: #171c2b;
+    --ink: #e8ecf6;
+    --mute: #a3adc4;
+    --line: #2d3550;
+    --soft: #222a42;
+    --blue: #6f9bff;
+    --red: #ff8f9b;
+    --green: #6fd398;
+    --info-bg: #1c2c57;
+    --info-ink: #c4d5ff;
+    --info-line: #3f5fae;
+    --error-bg: #4a1820;
+    --error-line: #96404c;
+    --code-tag: #8fb3ff;
+    --code-attribute: #d2a8ff;
+    --code-string: #7ee2a8;
+    --code-keyword: #f0a6f5;
+    --code-number: #fbbf72;
+    --code-function: #8fb3ff;
+    --code-match: #5c4a12;
+    --code-current: #8a6d10;
+    --code-added: #163d26;
+    --code-removed: #4a1c22;
+  }
+}

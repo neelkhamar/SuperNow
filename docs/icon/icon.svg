@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ServiceNow Navigator">
+<rect width="128" height="128" rx="28" fill="#06303A"/>
+<g fill="#FFFFFF"><rect x="24" y="24" width="15" height="80" rx="7.5"/><rect x="89" y="24" width="15" height="80" rx="7.5"/></g>
+<path d="M22 20L74.9 53.6L106 108L53.1 74.4Z" fill="#06303A" stroke="#06303A" stroke-width="12" stroke-linejoin="round"/>
+<path d="M22 20L74.9 53.6L53.1 74.4Z" fill="#5BE37D"/>
+<path d="M106 108L74.9 53.6L53.1 74.4Z" fill="#1FA86A"/>
+<circle cx="64" cy="64" r="5.5" fill="#06303A"/>
+</svg>

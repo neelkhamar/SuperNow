@@ -1,0 +1,68 @@
+.code-search form input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 17px;
+}
+.code-search .status {
+  margin: 12px 0;
+  color: var(--mute);
+  font-size: 14px;
+}
+.code-search .status p {
+  margin: 0 0 4px;
+}
+.code-search .status.error {
+  color: var(--red);
+}
+.hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hits > li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.hits h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.hits a {
+  color: var(--blue);
+}
+.kind,
+.field {
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: normal;
+}
+.field {
+  margin: 4px 0;
+}
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 13px/1.6 var(--mono);
+}
+.lines li {
+  display: flex;
+  gap: 12px;
+}
+.lines .number {
+  min-width: 3.5em;
+  color: var(--mute);
+  text-align: right;
+}
+.lines code {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lines mark {
+  background: var(--code-match);
+  color: inherit;
+}

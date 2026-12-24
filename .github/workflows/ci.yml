@@ -1,0 +1,94 @@
+name: CI
+
+# Every pull request, every change on main, and every release (release.yml calls this file).
+# Branch protection on main requires the "All checks" job, so a pull request can be merged
+# only when every job below passes.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Type check, lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e -- --project=browser
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-test-results
+          path: test-results/
+          retention-days: 7
+
+  speed:
+    # On a runner of its own, so that no other browser shares the computer while it is timed.
+    name: Speed tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e -- --project=speed --no-deps
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: speed-test-results
+          path: test-results/
+          retention-days: 7
+
+  result:
+    name: All checks
+    if: always()
+    needs: [static, browser, speed]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every job passed
+        env:
+          STATIC: ${{ needs.static.result }}
+          BROWSER: ${{ needs.browser.result }}
+          SPEED: ${{ needs.speed.result }}
+        run: |
+          echo "Type check, lint and unit tests: $STATIC"
+          echo "Browser tests: $BROWSER"
+          echo "Speed tests: $SPEED"
+          [ "$STATIC" = success ] && [ "$BROWSER" = success ] && [ "$SPEED" = success ]

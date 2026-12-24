@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "features": {
+    "tableSearch": true,
+    "sysId": true,
+    "recordNumber": true,
+    "shortcuts": true
+  },
+  "instances": [
+    { "alias": "dev1", "host": "example-dev.service-now.com", "env": "dev" },
+    { "alias": "test1", "host": "example-test.service-now.com", "env": "test" },
+    { "alias": "prod", "host": "example.service-now.com", "env": "prod" }
+  ],
+  "shortcuts": [
+    { "key": "sp", "label": "System Properties", "table": "sys_properties", "searchFields": ["name"] },
+    { "key": "si", "label": "Script Includes", "table": "sys_script_include", "searchFields": ["name"] },
+    { "key": "br", "label": "Business Rules", "table": "sys_script", "searchFields": ["name"] }
+  ],
+  "numberPrefixes": [
+    { "prefix": "KB", "table": "kb_knowledge" }
+  ],
+  "linkCommands": [
+    { "label": "My open incidents", "path": "/incident_list.do?sysparm_query=active=true^assigned_to=javascript:gs.getUserID()" }
+  ]
+}
