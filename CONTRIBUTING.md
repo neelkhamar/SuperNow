@@ -22,10 +22,10 @@ npm run dev
 | `npm run typecheck`    | Type check                                                                |
 | `npm run lint`         | ESLint, with no warnings allowed                                          |
 | `npm test`             | Unit tests                                                                |
-| `npm run build`        | Production build in `.output/chrome-mv3`                                  |
+| `npm run build`        | Production build in `dist/chrome-mv3`                                     |
 | `npm run test:e2e`     | Browser tests on the last production build                                |
 | `npm run check`        | All of the above except `dev` and `format`, in order, from `format:check` |
-| `npm run zip`          | The zip file to install, in `.output/`                                    |
+| `npm run zip`          | The extension folder and the zip file, in `dist/`                         |
 
 ## Make a change
 

@@ -1,4 +1,5 @@
 # Generated or downloaded
+dist/
 .output/
 .wxt/
 node_modules/
