@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Command palette preview</title>
+<meta name="claude:search" content="Clickable preview of a browser-extension command palette for ServiceNow pages. Open the palette with a keyboard shortcut, search tables and pages by title or path, use two-letter shortcuts with Tab, and paste a sys_id to see blue searching and red error toasts and a record opening in a new tab. Shown inside a mock browser window, similar to Spotlight or a launcher.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1240e0,#0a0d18);--card:light-dark(#fff,#171c2b);--ink:light-dark(#1b2333,#e8ecf6);--mute:light-dark(#566078,#a3adc4);--line:light-dark(#dbe0ea,#2d3550);--soft:light-dark(#eef2ff,#222a42);--blue:light-dark(#2f66e0,#6f9bff);--key:#2f66e0;--red:light-dark(#b3182b,#ff8f9b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{color:#fff;padding:16px max(16px,3vw) 12px}
+h1{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0 0 4px;font-weight:700}
+header p{margin:0 0 12px;font-size:14px;opacity:.92}
+#try{display:flex;flex-wrap:wrap;gap:8px}
+#try button{min-height:44px;padding:8px 14px;border-radius:8px;background:#fff;color:#12256b;font-weight:600;font-size:14px}
+#try button:focus-visible{outline-color:#fff}
+</style>
+<header>
+<h1>Command palette preview</h1>
+<p>Press Option+Space on Mac or Ctrl+Shift+Space on Windows, or tap a test below. Sample data only.</p>
+<div id="try">
+<button id="t-open" data-t="open">Open palette</button>
+<button id="t-page" data-t="page">Search a page</button>
+<button id="t-ok" data-t="ok">Valid sys_id</button>
+<button id="t-slow" data-t="slow">sys_id in a custom table</button>
+<button id="t-bad" data-t="bad">Unknown sys_id</button>
+<button id="t-out" data-t="out">Expired login</button>
+</div>
+</header>
+<style>
+#win{flex:1;min-height:540px;margin:0 max(8px,1.5vw) max(8px,1.5vw);background:var(--card);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+#tabs{display:flex;gap:4px;padding:8px 8px 0;background:var(--soft);overflow-x:auto}
+#tabs button{flex:0 1 200px;min-width:110px;min-height:40px;padding:6px 12px;border-radius:8px 8px 0 0;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+#tabs [aria-selected=true]{background:var(--card);color:var(--ink);font-weight:600}
+#url{padding:8px 16px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#view{position:relative;flex:1;overflow:hidden}
+#page{height:100%;overflow:auto;padding:24px max(16px,3vw)}
+#page h2{margin:0 0 4px;font-size:24px}
+#page p{margin:0 0 20px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tiles div{border:1px solid var(--line);border-radius:8px;padding:14px;font-size:14px}
+.tiles b{display:block;font-size:28px}
+dl{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:10px 16px;margin:0;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;border-bottom:1px solid var(--line);padding-bottom:6px;overflow-wrap:anywhere}
+#back{position:absolute;inset:0;background:rgb(10 16 32/.5);display:flex;justify-content:center;align-items:flex-start;padding:28px 12px 12px}
+#back[hidden]{display:none}
+#pal{width:min(880px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--card);border-radius:8px;padding:18px;box-shadow:0 18px 50px rgb(0 0 0/.35)}
+#bar{display:flex;gap:8px;align-items:center}
+#box{flex:1;display:flex;align-items:center;gap:8px;border:2px solid var(--blue);border-radius:6px;padding:0 10px;min-height:46px}
+#q{flex:1;border:0;background:none;outline:0;font-size:16px;height:42px}
+#scope{background:var(--key);color:#fff;border-radius:5px;padding:2px 9px;font-weight:600;font-size:14px;white-space:nowrap}
+#scope[hidden]{display:none}
+.icon{width:44px;height:44px;border-radius:6px;display:grid;place-items:center;flex:none}
+.icon:hover{background:var(--soft)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#out{overflow:auto;margin-top:16px;padding:2px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+h3{font-size:16px;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 8px;border-radius:6px;text-align:left;font-size:15px;border-bottom:1px solid var(--line)}
+.row:hover,.row.on{background:var(--soft)}
+.row b{background:var(--key);color:#fff;border-radius:5px;min-width:46px;padding:3px 8px;text-align:center;font-size:14px}
+kbd{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 7px;font:13px ui-monospace,Menlo,monospace;color:var(--mute);white-space:nowrap}
+.row small{margin-left:auto;font-size:13px;color:var(--mute);overflow-wrap:anywhere;text-align:right}
+.tr{padding:0 8px 0 0;gap:0;border:0}
+.tr>.go{flex:1;text-align:left;padding:10px;line-height:1.35;min-height:64px;overflow-wrap:anywhere}
+.tr strong{display:block;font-size:15px}.tr .go span{font-size:14px;color:var(--mute)}
+.tr.on strong,.tr.on .go span{color:var(--blue)}
+.act{display:flex;flex:none}.act button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);margin-left:-1px}
+.act button:first-child{border-radius:6px 0 0 6px}.act button:last-child{border-radius:0 6px 6px 0}.act button:hover{color:var(--blue)}
+.cmds{display:flex;flex-wrap:wrap;gap:4px 8px}
+.cmds button{min-height:44px;padding:6px 10px;border-radius:6px;font-size:15px}
+.cmds button:hover{background:var(--soft);color:var(--blue)}
+.none{padding:14px;border:1px solid var(--line);border-radius:6px;font-size:15px}
+#foot{margin:12px 0 0;font-size:13px;color:var(--mute)}
+#toasts{position:absolute;top:12px;right:12px;width:min(360px,calc(100% - 24px));display:grid;gap:8px}
+.toast{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:12px 6px 12px 14px;border-radius:8px;background:light-dark(#e6eeff,#1c2c57);color:light-dark(#1d47b0,#c4d5ff);border:1px solid light-dark(#a9c2fa,#3f5fae);box-shadow:0 6px 20px rgb(0 0 0/.18);font-size:14px;animation:in .2s}
+.toast.err{background:light-dark(#ffe9eb,#4a1820);color:var(--red);border-color:light-dark(#f3aab2,#96404c)}
+.toast svg{margin-top:1px}.toast strong{display:block}
+.toast .icon{margin:-10px 0 -10px}
+.toast .cancel{text-decoration:underline;font-weight:600;min-height:44px;padding:0}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+@media(max-width:640px){.cols{grid-template-columns:1fr;gap:20px}#pal{padding:12px}#back{padding:12px 8px}.row small{display:none}#win{min-height:600px}}
+</style>
+<main id="win">
+<div id="tabs" role="tablist" aria-label="Browser tabs"></div>
+<div id="url"></div>
+<div id="view">
+<div id="page"></div>
+<div id="back" hidden><div id="pal" role="dialog" aria-modal="true" aria-label="Command palette">
+<div id="bar"><label id="box" for="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span id="scope" hidden></span><input id="q" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Search"></label>
+<button class="icon" id="refresh" aria-label="Refresh table list" title="Refresh table list"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button></div>
+<div id="out"></div><p id="foot"></p></div></div>
+<div id="toasts" aria-live="polite"></div>
+</div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const IDS={ok:'4f1c9a7be2d04c6f8a35b1e07d92c684',slow:'b80e63d15fa7429c9d14ce7a206bf935',bad:'00000000000000000000000000000000',out:'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee'};
+const RECS={[IDS.ok]:{table:'sc_request',label:'Request',title:'REQ0010001'},[IDS.slow]:{table:'u_asset_audit',label:'Asset Audit',title:'AUD0001042'}};
+const CUTS=[['sp','System Properties','sys_properties',['glide.ui.session_timeout','glide.email.smtp.active','glide.sys.date_format']],['si','Script Includes','sys_script_include',['CaseTaskUtils','DateTimeHelper','IncidentAjax']],['csi','UX Client Script Includes','sys_ux_client_script_include',['listHelpers','formatUtils']],['fs','Fix Scripts','sys_script_fix',['Backfill assignment group','Remove duplicate choices']],['br','Business Rules','sys_script',['Set priority on insert','Validate close notes','Sync case state']],['p','Plugins','v_plugin',['Customer Service Management','Incident']],['uib','UI Builder Pages','sys_ux_macroponent',['Case record page','Agent home']],['db','Data Brokers','sys_ux_data_broker',['Get case tasks','Look up user']]];
+// The first HOME commands are buttons; the rest are found by typing.
+const HOME=6,CMDS=[['Background scripts','sys.scripts.do'],['Diff editor','diff-editor.do'],['Stats','stats.do'],['Cancel my transactions','transaction_cancelled.do?sysparm_direct=true'],['Clear cache','cache.do'],['Extend instance timeout to 1 day',''],['Code search','code-search']];
+let minutes=30;
+const ASK={'Clear cache':()=>['Clear the cache on this instance?','It can slow the instance for everyone for a few minutes.','Yes, clear the cache'],
+'Extend instance timeout to 1 day':()=>['Extend the session timeout to 1 day?',`Users will stay logged in for up to 24 hours without activity. This changes glide.ui.session_timeout from ${minutes} to 1440 minutes for everyone on your-instance, and may be recorded in your current update set.`,'Yes, extend to 1 day']};
+async function extend(){close();if(minutes===1440)return toast('','Info','The session timeout is already 1 day.',5000);const me=++run;toast('','Info','Extending the session timeout.');await wait(1000);if(me!==run)return;const old=minutes;minutes=1440;toast('','Done',`Session timeout is now 1 day. It was ${old} minutes.`,7000)}
+const TABS=[['Incident','incident'],['Problem','problem'],['Case','sn_customerservice_case'],['Case Task','sn_customerservice_task'],['User','sys_user'],['Group','sys_user_group'],['Request','sc_request'],['Requested Item','sc_req_item'],['Change Request','change_request'],['Knowledge','kb_knowledge'],['Update Set','sys_update_set'],['System Log','syslog'],['Table','sys_db_object'],['System Property','sys_properties'],['Category Property','sys_properties_category_m2m'],['System Property Category','sys_properties_category'],['Digest Properties','digest_properties'],['Mobile Properties','sys_sg_properties'],['CMDB Properties','cmdb_properties'],['Asset Properties','asset_property'],['Standard Change Properties','std_change_properties'],['Progress Worker','sys_progress_worker'],['Dictionary Entry','sys_dictionary']];
+const HOST='your-instance.service-now.com/';
+let tabs=[{title:'Home',url:HOST+'now/nav/ui/home',home:1}],cur=0,scope=null,items=[],sel=-1,run=0,asking=false;
+
+function draw(){
+ $('tabs').innerHTML=tabs.map((t,i)=>`<button role="tab" aria-selected="${i===cur}" data-i="${i}">${esc(t.title)}</button>`).join('');
+ const t=tabs[cur];$('url').textContent=t.url;
+ $('page').innerHTML=t.home?`<h2>Home</h2><p>A stand-in for any ServiceNow page.</p><div class="tiles">${[['Open incidents',7],['Open requests',12],['Problems',15],['Case tasks',4]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('')}</div>`:`<h2>${esc(t.title)}</h2><p>Opened in a new tab.</p><dl>${t.rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`;
+}
+function openTab(title,path,rows){tabs.splice(cur+1,0,{title,url:HOST+path,rows});if(tabs.length>6)tabs.splice(1,1);cur=tabs.findIndex(t=>t.url===HOST+path&&t.title===title);close();draw()}
+const I='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>',X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+function toast(kind,title,text,life,cancel){
+ $('toasts').innerHTML='';const e=document.createElement('div');e.className='toast '+kind;e.setAttribute('role',kind==='err'?'alert':'status');
+ e.innerHTML=(kind==='err'?I+'<path d="m9 9 6 6M15 9l-6 6"/></svg>':I+'<path d="M12 11v5M12 8v.01"/></svg>')+`<div><strong>${title}</strong>${text}${cancel?'<br><button class="cancel">Cancel search</button>':''}</div><button class="icon" aria-label="Close message">${X}</button>`;
+ e.querySelector('.icon').onclick=()=>e.remove();if(cancel)e.querySelector('.cancel').onclick=()=>{run++;e.remove()};
+ $('toasts').append(e);if(life)setTimeout(()=>e.remove(),life);
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function findId(raw){
+ const id=raw.toLowerCase(),me=++run;close();
+ toast('','Info','Searching for the sys_id. Please wait for a few seconds.');
+ await wait(1300);if(me!==run)return;
+ if(id===IDS.out)return toast('err','Error','Your ServiceNow session has expired. Log in and try again.',7000);
+ if(id!==IDS.ok){toast('','Info','Still searching. Checking all other tables.',0,true);await wait(2600);if(me!==run)return}
+ const r=RECS[id];if(!r)return toast('err','Error','No record found for this sys_id.',7000);
+ $('toasts').innerHTML='';openTab(r.title,`${r.table}.do?sys_id=${id}`,[['Number',r.title],['Table',`${r.label} (${r.table})`],['sys_id',id]]);
+}
+const openList=(label,name)=>openTab(label,name+'_list.do',[['List',label],['Table',name]]);
+function cmd(c){
+ if(ASK[c[0]]&&asking!==c){asking=c;sel=-1;show();return $('q').focus()}
+ if(!c[1])return extend();
+ openTab(c[0],c[1],[['Command',c[0]],['Page',c[1]]]);
+}
+function setScope(c){scope=c;$('scope').hidden=!c;$('scope').textContent=c?c[1]:'';$('q').value='';$('q').placeholder=c?'Search '+c[1]:'Search';sel=-1;show();$('q').focus()}
+const row=(h,go)=>{items.push(go);return `<button class="row${items.length-1===sel?' on':''}" data-n="${items.length-1}">${h}</button>`};
+const ACTS=[['Table definition','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.300 8-3V5M4 12c0 1.700 3.600 3 8 3s8-1.300 8-3"/>',(l,n)=>openTab(l+' definition','sys_db_object.do?sysparm_query=name='+n,[['Label',l],['Name',n]])],['Form builder','<path d="M4 5h6M4 10h6M4 15h6M4 20h6M14 5h6M14 10h6M14 15h6M14 20h6"/>',(l,n)=>openTab(l+' form builder','now/build/form/main/params/table/'+n+'/view/Default%20view/page/views',[['Page','Form builder'],['Table',n],['View','Default view']])],['Table configuration','<circle cx="12" cy="12" r="3.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.800 2.800M16.200 16.200 19 19M19 5l-2.800 2.800M7.800 16.200 5 19"/>',(l,n)=>openTab(l+' configuration','personalize_all.do?sysparm_rules_table='+n,[['Page','All configuration for this table'],['Table',n]])]];
+let found=[];
+const tabRow=t=>{items.push(()=>openList(...t));found.push(t);const n=items.length-1,f=found.length-1;return `<div class="row tr${n===(sel<0?0:sel)?' on':''}"><button class="go" data-n="${n}"><strong>${esc(t[0])}</strong><span>${esc(t[1])}</span></button><div class="act">${ACTS.map((a,i)=>`<button data-f="${f}" data-a="${i}" title="${a[0]}" aria-label="${a[0]}: ${esc(t[0])}"><svg viewBox="0 0 24 24" aria-hidden="true">${a[1]}</svg></button>`).join('')}</div></div>`};
+function score(q,t){const l=t[0].toLowerCase(),n=t[1];if(n===q||l===q)return 9;const s=Math.max(fuzzy(q,l),fuzzy(q,n));if(s>1)return s+1;const k=q.split(/[_ ]+/).filter(x=>x.length>3).map(x=>x.replace(/(ies|y|s)$/,''));return k.length&&k.some(x=>n.includes(x)||l.includes(x))?2:s}
+const cutRow=c=>row(`<b>${c[0]}</b><kbd>tab</kbd><span>Search ${c[1]}</span>`,()=>setScope(c));
+function fuzzy(q,s){s=s.toLowerCase();if(s.startsWith(q))return 3;if(s.includes(q))return 2;let i=0;for(const ch of s)if(ch===q[i])i++;return i===q.length&&q.length>2?1:0}
+function show(){
+ const v=$('q').value.trim(),q=v.toLowerCase();items=[];found=[];let h='',foot='Enter opens in a new tab. Esc closes.';
+ if(asking){
+  const a=ASK[asking[0]](),c=asking;
+  h=`<div class="none"><strong>${a[0]}</strong><br>${a[1]}</div>`+row(`<span>${a[2]}</span>`,()=>cmd(c))+row('<span>Go back</span>',()=>{asking=false;sel=-1;show();$('q').focus()});foot='Choose with the arrow keys and Enter, or click.';
+ }else if(scope){
+  h=scope[3].filter(n=>!q||fuzzy(q,n)).map(n=>row(`<span>${esc(n)}</span><small>${scope[2]}</small>`,()=>openTab(n,scope[2]+'.do',[['Name',n],['Table',scope[2]]]))).join('');foot='Backspace on an empty box returns to all shortcuts.';
+ }else if(!q){
+  h=`<div class="cols"><section><h3>Command palette shortcuts</h3>${CUTS.map(cutRow).join('')}</section><section><h3>Other useful commands</h3><div class="cmds">${CMDS.slice(0,HOME).map((c,i)=>`<button data-c="${i}">${c[0]}</button>`).join('')}</div></section></div>`;foot='Type a shortcut and press Tab, or paste a sys_id or record number.';
+ }else if(/^[0-9a-f]{32}$/.test(q)){
+  h=row('<kbd>enter</kbd><span>Open the record with this sys_id</span>',()=>findId(v));if(sel<0)h=h.replace('"row"','"row on"');
+ }else if(/^[a-z]{2,8}\d{5,}$/.test(q)){
+  const n=v.toUpperCase();h=row(`<kbd>enter</kbd><span>Open ${esc(n)}</span>`,()=>openTab(n,'task.do?sysparm_query=number='+n,[['Number',n]]));if(sel<0)h=h.replace('"row"','"row on"');
+ }else{
+  const c=CUTS.filter(c=>c[0]===q||fuzzy(q,c[1])>1).map(cutRow),
+  t=TABS.map(t=>[score(q.replace(/(_list)?\.do.*$/,''),t),t]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).slice(0,12).map(x=>tabRow(x[1])),
+  m=CMDS.filter(c=>fuzzy(q,c[0])>1).map(c=>row(`<span>${c[0]}</span><small>command</small>`,()=>cmd(c)));
+  h=[...c,...t,...m].join('');foot='Enter opens the highlighted result in a new tab. Up and Down move between results.';
+ }
+ $('out').innerHTML=h||'<div class="none">No results found</div>';$('foot').textContent=foot;
+}
+function open_(v=''){scope=null;asking=false;sel=-1;$('scope').hidden=true;$('back').hidden=false;$('q').placeholder='Search';$('q').value=v;show();$('q').focus()}
+function close(){$('back').hidden=true}
+function move(d){if(!items.length)return;sel=(sel+d+items.length)%items.length;document.querySelectorAll('#out .row').forEach((e,i)=>{e.classList.toggle('on',i===sel);if(i===sel)e.scrollIntoView({block:'nearest'})})}
+$('q').oninput=()=>{sel=-1;asking=false;show()};
+$('q').onkeydown=e=>{
+ const v=$('q').value.trim().toLowerCase();
+ if(e.key==='ArrowDown'){e.preventDefault();move(sel<0&&document.querySelector('#out .tr.on')?2:1)}
+ else if(e.key==='ArrowUp'){e.preventDefault();move(sel<0?0:-1)}
+ else if(e.key==='Tab'&&!e.shiftKey&&!scope){const c=CUTS.find(c=>c[0]===v);if(c){e.preventDefault();setScope(c)}}
+ else if(e.key==='Backspace'&&!$('q').value&&scope){e.preventDefault();setScope(null)}
+ else if(e.key==='Enter'){e.preventDefault();if(sel>=0)items[sel]?.();else if(v||scope||asking)asking||items[0]?.()}
+};
+addEventListener('keydown',e=>{
+ if(e.code==='Space'&&((e.altKey&&!e.ctrlKey)||(e.ctrlKey&&e.shiftKey))){e.preventDefault();$('back').hidden?open_():close()}
+ else if(e.key==='Escape')close();
+});
+$('out').onclick=e=>{const r=e.target.closest('[data-n]'),c=e.target.closest('[data-c]'),a=e.target.closest('[data-a]');if(a)ACTS[+a.dataset.a][2](...found[+a.dataset.f]);else if(r)items[+r.dataset.n]();else if(c)cmd(CMDS[+c.dataset.c])};
+$('back').onclick=e=>{if(e.target===$('back'))close()};
+$('refresh').onclick=()=>{toast('','Info','Table list refreshed.',3000);$('q').focus()};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-i]');if(b){cur=+b.dataset.i;draw()}};
+let typing=0;
+$('try').onclick=async e=>{const k=e.target.dataset.t;if(!k)return;const me=++typing;run++;$('toasts').innerHTML='';cur=0;draw();open_(k==='open'?'':k==='page'?'sys_properties':IDS[k]);if(!IDS[k])return;await wait(1100);if(me===typing&&$('q').value===IDS[k]&&!$('back').hidden)findId(IDS[k])};
+draw();open_();
+}
+</script>
+</body>
+</html>

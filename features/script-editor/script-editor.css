@@ -1,0 +1,98 @@
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.scripts {
+  margin: 8px 0;
+  font: var(--font);
+  font-size: 14px;
+  color: var(--ink);
+  text-align: left;
+}
+.scripts button,
+.scripts input,
+.scripts select {
+  font: inherit;
+  color: inherit;
+}
+.scripts :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.bar input,
+.bar select {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+}
+.bar input {
+  width: 16em;
+}
+.scripts button {
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  cursor: pointer;
+}
+.scripts button:hover {
+  background: var(--soft);
+}
+.scripts button.main {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--card);
+}
+.prod {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--red);
+  color: var(--card);
+  letter-spacing: 0.02em;
+}
+.warning,
+.note {
+  color: var(--mute);
+  font-size: 13px;
+}
+.note {
+  margin: 6px 0 0;
+}
+.message {
+  margin: 0 0 6px;
+  min-height: 1.4em;
+  color: var(--green);
+}
+.message.error {
+  color: var(--red);
+}
+.question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--info-line);
+  border-radius: 8px;
+  background: var(--info-bg);
+  color: var(--info-ink);
+}
+.question p {
+  margin: 0 8px 0 0;
+}
+.editor {
+  height: min(60vh, 560px);
+  min-height: 240px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}

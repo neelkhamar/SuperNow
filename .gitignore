@@ -1,0 +1,12 @@
+node_modules/
+.output/
+.wxt/
+test-results/
+playwright-report/
+coverage/
+*.tsbuildinfo
+.env*
+
+# Build plans stay on this computer and are never pushed.
+PLAN.md
+*-Plan.md

@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in SuperNow does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include your instance's address, record data, user names or passwords.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open an incident form
+        2. Open the palette and choose View XML
+    validations:
+      required: true
+  - type: textarea
+    id: run-check
+    attributes:
+      label: Run check results
+      description: In Options, choose Run check, then Copy results, and paste them here. They contain no token, record data, user names or instance address.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: SuperNow version
+      description: Shown on the SuperNow card at chrome://extensions
+    validations:
+      required: true
+  - type: input
+    id: chrome
+    attributes:
+      label: Chrome version
+      description: Shown at chrome://settings/help
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux, ChromeOS]
+    validations:
+      required: true
