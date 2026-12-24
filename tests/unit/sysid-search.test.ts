@@ -38,11 +38,13 @@ const graphQlGroups = (instance: MockInstance) =>
 
 /** The tables in each batch request, and whether each one asked for sys_class_name. */
 const batchGroups = (instance: MockInstance) =>
-  instance.api('/api/now/v1/batch').map((request) =>
-    (JSON.parse(request.body ?? '{}') as { rest_requests: Array<{ url: string }> }).rest_requests.map(
-      ({ url }) => `${/table\/(\w+)/.exec(url)?.[1]}${url.includes('sys_class_name') ? '+class' : ''}`,
-    ),
-  );
+  instance
+    .api('/api/now/v1/batch')
+    .map((request) =>
+      (JSON.parse(request.body ?? '{}') as { rest_requests: Array<{ url: string }> }).rest_requests.map(
+        ({ url }) => `${/table\/(\w+)/.exec(url)?.[1]}${url.includes('sys_class_name') ? '+class' : ''}`,
+      ),
+    );
 
 describe('the query', () => {
   it('matches PLAN.md section 7.2, one lookup on each line, and refuses anything but a sys_id and table names', () => {
@@ -98,7 +100,9 @@ describe('first look', () => {
     expect(record?.path).toBe(`/incident.do?sys_id=${IDS.incident}`);
     expect(stats).toMatchObject({ form: 'sys_id', batch: false });
     expect(graphQlGroups(instance)).toEqual([FIRST_LOOK]);
-    expect(instance.api('/api/now/table/task').map((request) => new URL(request.url).searchParams.get('sysparm_fields'))).toEqual(['sys_class_name']);
+    expect(instance.api('/api/now/table/task').map((request) => new URL(request.url).searchParams.get('sysparm_fields'))).toEqual([
+      'sys_class_name',
+    ]);
   });
 
   it('opens the parent table when the real one is not given', async () => {
@@ -129,12 +133,18 @@ describe('full search', () => {
     expect(onFullSearch).toHaveBeenCalledTimes(1);
     // Two small reads: the custom base tables, and the custom tables that have child tables.
     const reads = instance.api('/api/now/table/sys_db_object').map((request) => new URL(request.url).searchParams);
-    expect(reads.filter((params) => params.get('sysparm_query')?.includes('STARTSWITHu_')).map((params) => params.get('sysparm_fields')).sort()).toEqual([
-      'name',
-      'super_class.name',
-    ]);
+    expect(
+      reads
+        .filter((params) => params.get('sysparm_query')?.includes('STARTSWITHu_'))
+        .map((params) => params.get('sysparm_fields'))
+        .sort(),
+    ).toEqual(['name', 'super_class.name']);
     expect(graphQlGroups(instance).flat()).toContain('u_asset_audit');
-    expect(graphQlGroups(instance).flat().some((name) => !/^[ux]_/.test(name))).toBe(false);
+    expect(
+      graphQlGroups(instance)
+        .flat()
+        .some((name) => !/^[ux]_/.test(name)),
+    ).toBe(false);
     // It has no child tables, so its real table is not read.
     expect(instance.api('/api/now/table/u_asset_audit')).toEqual([]);
   });
@@ -142,7 +152,9 @@ describe('full search', () => {
   it('on a new instance, reads the real table of a custom table that has child tables', async () => {
     const { record, instance } = await run(IDS.customChild);
     expect(record?.path).toBe(`/u_truck.do?sys_id=${IDS.customChild}`);
-    expect(instance.api('/api/now/table/u_vehicle').map((request) => new URL(request.url).searchParams.get('sysparm_fields'))).toEqual(['sys_class_name']);
+    expect(instance.api('/api/now/table/u_vehicle').map((request) => new URL(request.url).searchParams.get('sysparm_fields'))).toEqual([
+      'sys_class_name',
+    ]);
   });
 
   it('on a new instance, reads only the names of the base tables, not the whole list, to check them', async () => {
@@ -150,7 +162,9 @@ describe('full search', () => {
     const parts = setup({ records: { ...mockOptions().records, [plugin]: 'v_plugin' } });
     const { record, instance, stats } = await run(plugin, parts);
     expect(record?.path).toBe(`/v_plugin.do?sys_id=${plugin}`);
-    const names = instance.api('/api/now/table/sys_db_object').filter((request) => request.url.includes('sysparm_query=super_classISEMPTY%5EORDERBYname'));
+    const names = instance
+      .api('/api/now/table/sys_db_object')
+      .filter((request) => request.url.includes('sysparm_query=super_classISEMPTY%5EORDERBYname'));
     expect(names.map((request) => new URL(request.url).searchParams.get('sysparm_fields'))).toContain('name');
     const bases = mockOptions().tables.filter((table) => table.parent === '').length;
     expect(stats).toMatchObject({ baseTables: bases, tableListRead: true });
@@ -163,7 +177,9 @@ describe('full search', () => {
     expect(onFullSearch).toHaveBeenCalledTimes(1);
     const groups = graphQlGroups(instance).slice(1);
     const asked = groups.flat();
-    const bases = bigTables().filter((table) => table.parent === '').map((table) => table.name);
+    const bases = bigTables()
+      .filter((table) => table.parent === '')
+      .map((table) => table.name);
     expect([...asked].sort()).toEqual(bases.filter((name) => !FIRST_LOOK.includes(name)).sort());
     expect(asked.slice(0, 122).every((name) => name.startsWith('u_'))).toBe(true);
     // The 122 custom tables, shared evenly between the two lanes, in one round.
@@ -227,7 +243,11 @@ describe('problems', () => {
     expect(first.stats.failedGroups).toBeGreaterThan(0);
     // Next time they are read with the Table API instead.
     const second = await run(IDS.missing, parts);
-    expect(graphQlGroups(second.instance).flat().filter((name) => graphqlFails.includes(name))).toEqual([]);
+    expect(
+      graphQlGroups(second.instance)
+        .flat()
+        .filter((name) => graphqlFails.includes(name)),
+    ).toEqual([]);
     expect(second.stats.skipped.size).toBe(0);
   });
 

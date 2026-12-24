@@ -87,12 +87,7 @@ export class SearchIncomplete extends Error {
 
 /** Errors about one request. Logging out, losing the connection and cancelling end the whole search. */
 export function isLocalFailure(error: unknown): error is Error {
-  return (
-    error instanceof NoAccess ||
-    error instanceof RequestError ||
-    error instanceof InstanceError ||
-    error instanceof TimeoutError
-  );
+  return error instanceof NoAccess || error instanceof RequestError || error instanceof InstanceError || error instanceof TimeoutError;
 }
 
 export function isAbort(error: unknown): boolean {

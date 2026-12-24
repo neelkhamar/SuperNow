@@ -4,7 +4,16 @@ import type { TableInfo } from '@/core/servicenow/tables';
 import { DEFAULT_SHORTCUTS } from '@/core/settings';
 import type { Result, SearchData, Typed, TypedOptions } from '@/features/palette/results';
 import type { PageContext } from '@/features/palette/page-context';
-import { MAX_RESULTS, createSearch, enterAction, normalize, pageCommands, paletteCommands, readTyped, typedResults } from '@/features/palette/results';
+import {
+  MAX_RESULTS,
+  createSearch,
+  enterAction,
+  normalize,
+  pageCommands,
+  paletteCommands,
+  readTyped,
+  typedResults,
+} from '@/features/palette/results';
 import { IDS } from '../mock/instance';
 
 const all: TypedOptions = { sysId: true, recordNumber: true, shortcuts: DEFAULT_SHORTCUTS };
@@ -39,7 +48,11 @@ describe('what the typed text is', () => {
   });
 
   it('finds a shortcut with a colon, only for a shortcut that can be used', () => {
-    expect(readTyped('si: utils', all)).toMatchObject({ kind: 'colon', shortcut: { key: 'si', table: 'sys_script_include' }, text: 'utils' });
+    expect(readTyped('si: utils', all)).toMatchObject({
+      kind: 'colon',
+      shortcut: { key: 'si', table: 'sys_script_include' },
+      text: 'utils',
+    });
     expect(readTyped('SI:', all)).toMatchObject({ kind: 'colon', shortcut: { key: 'si' }, text: '' });
     expect(readTyped('zz: utils', all)).toEqual({ kind: 'search', query: 'zz: utils' });
     expect(readTyped('si: utils', { ...all, shortcuts: [] })).toEqual({ kind: 'search', query: 'si: utils' });
@@ -90,10 +103,17 @@ describe('search results', () => {
   });
 
   it('gives each kind of row its action, and table icons only for tables and table lists', () => {
-    const rows = (query: string) => search(query).map(({ title, detail, action, table: icons, badge }) => ({ title, detail, action, icons, badge }));
+    const rows = (query: string) =>
+      search(query).map(({ title, detail, action, table: icons, badge }) => ({ title, detail, action, icons, badge }));
     expect(rows('incident').slice(0, 4)).toEqual([
       { title: 'Incident', detail: 'incident', action: { id: 'table.open', input: 'incident' }, icons: 'incident', badge: undefined },
-      { title: 'Incident Task', detail: 'incident_task', action: { id: 'table.open', input: 'incident_task' }, icons: 'incident_task', badge: undefined },
+      {
+        title: 'Incident Task',
+        detail: 'incident_task',
+        action: { id: 'table.open', input: 'incident_task' },
+        icons: 'incident_task',
+        badge: undefined,
+      },
       {
         title: 'Open',
         detail: 'incident_list.do?sysparm_query=active=true',
@@ -101,7 +121,13 @@ describe('search results', () => {
         icons: 'incident',
         badge: undefined,
       },
-      { title: 'Create New', detail: 'incident.do?sys_id=-1', action: { id: 'page.open', input: '/incident.do?sys_id=-1' }, icons: undefined, badge: undefined },
+      {
+        title: 'Create New',
+        detail: 'incident.do?sys_id=-1',
+        action: { id: 'page.open', input: '/incident.do?sys_id=-1' },
+        icons: undefined,
+        badge: undefined,
+      },
     ]);
     expect(rows('br')[0]).toEqual({
       title: 'Search Business Rules',
@@ -110,7 +136,13 @@ describe('search results', () => {
       icons: undefined,
       badge: 'br',
     });
-    expect(rows('clear')[0]).toEqual({ title: 'Clear cache', detail: 'cache.do', action: { id: 'command.clearCache', input: '' }, icons: undefined, badge: undefined });
+    expect(rows('clear')[0]).toEqual({
+      title: 'Clear cache',
+      detail: 'cache.do',
+      action: { id: 'command.clearCache', input: '' },
+      icons: undefined,
+      badge: undefined,
+    });
   });
 });
 
@@ -129,7 +161,8 @@ describe('commands', () => {
   });
 
   it('hides Extend timeout on production only', () => {
-    for (const env of ['dev', 'test', 'unknown'] as const) expect(paletteCommands(env, []).map((command) => command.label)).toContain('Extend instance timeout to 1 day');
+    for (const env of ['dev', 'test', 'unknown'] as const)
+      expect(paletteCommands(env, []).map((command) => command.label)).toContain('Extend instance timeout to 1 day');
     expect(paletteCommands('prod', []).map((command) => command.label)).not.toContain('Extend instance timeout to 1 day');
   });
 });
@@ -161,7 +194,9 @@ describe('what Enter does', () => {
 
   it('opens a sys_id, even when another row is highlighted', () => {
     const [typed, results] = rowsFor(IDS.user);
-    expect(results).toEqual([{ key: 'sysid', title: 'Open the record with this sys_id', detail: IDS.user, action: { id: 'sysid.open', input: IDS.user } }]);
+    expect(results).toEqual([
+      { key: 'sysid', title: 'Open the record with this sys_id', detail: IDS.user, action: { id: 'sysid.open', input: IDS.user } },
+    ]);
     expect(enterAction(typed, results, 3)).toEqual({ id: 'sysid.open', input: IDS.user });
   });
 

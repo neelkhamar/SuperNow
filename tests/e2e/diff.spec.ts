@@ -24,7 +24,12 @@ async function paste(page: Page, editor: Locator, side: 'Left' | 'Right', text: 
 }
 
 test.describe('the diff editor', () => {
-  test('covers the "not found" page, marks the changes between two pasted scripts, and saves nothing', async ({ home, instance, worker, toggle }) => {
+  test('covers the "not found" page, marks the changes between two pasted scripts, and saves nothing', async ({
+    home,
+    instance,
+    worker,
+    toggle,
+  }) => {
     const editor = await diffEditor(home);
     await expect(home).toHaveTitle('SuperNow diff editor');
     await expect(home.getByRole('heading', { name: 'Page not found' })).toBeHidden();
@@ -45,7 +50,9 @@ test.describe('the diff editor', () => {
     await expect(dialog(home)).toHaveCount(0);
 
     expect(instance.log.filter((request) => request.method !== 'GET')).toEqual([]);
-    expect(await worker.evaluate(async () => Object.keys(await chrome.storage.local.get(null)).filter((key) => /diff/i.test(key)))).toEqual([]);
+    expect(await worker.evaluate(async () => Object.keys(await chrome.storage.local.get(null)).filter((key) => /diff/i.test(key)))).toEqual(
+      [],
+    );
   });
 
   test("loads a record's script by its sys_id, and says why when it cannot", async ({ home }) => {
@@ -86,7 +93,9 @@ test.describe('the diff editor', () => {
       const left = editor.getByRole('textbox', { name: 'Left sys_id' });
       await left.fill(IDS.scriptInclude);
       await left.press('Enter');
-      await expect(editor.getByRole('status')).toHaveText('This page has no session token, so records cannot be read here. Paste the scripts instead.');
+      await expect(editor.getByRole('status')).toHaveText(
+        'This page has no session token, so records cannot be read here. Paste the scripts instead.',
+      );
       await paste(home, editor, 'Left', 'pasted();');
       await expect(pane(editor, 'Left')).toHaveText('pasted();');
     });
@@ -115,7 +124,12 @@ test.describe('the diff editor', () => {
       await paste(home, editor, 'Right', 'var a = 2;');
       const colours = await editor.evaluate((main) => {
         const style = (selector: string) => getComputedStyle(main.querySelector(selector) as Element);
-        return { page: style('.panes').backgroundColor, ink: style('h1').color, removed: style('.cm-merge-a .cm-changedLine').backgroundColor, added: style('.cm-merge-b .cm-changedLine').backgroundColor };
+        return {
+          page: style('.panes').backgroundColor,
+          ink: style('h1').color,
+          removed: style('.cm-merge-a .cm-changedLine').backgroundColor,
+          added: style('.cm-merge-b .cm-changedLine').backgroundColor,
+        };
       });
       expect(colours.removed).not.toBe(colours.added);
       expect(colours.ink).not.toBe(colours.page);

@@ -115,7 +115,7 @@ describe('the script box', () => {
 });
 
 describe('the script editor', () => {
-  it('keeps ServiceNow\'s box in step and saves the draft once typing pauses', async () => {
+  it("keeps ServiceNow's box in step and saves the draft once typing pauses", async () => {
     const { box, editor, area, place } = await render({ initialText: 'var a;' });
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const inputs = vi.fn();
@@ -206,7 +206,12 @@ describe('the script editor', () => {
   });
 
   it('renames the open script, unless the name is taken', async () => {
-    const { fill, click, button, message, store } = await render({ saved: [['A', 'a();'], ['B', 'b();']] });
+    const { fill, click, button, message, store } = await render({
+      saved: [
+        ['A', 'a();'],
+        ['B', 'b();'],
+      ],
+    });
     await fill('Saved scripts', 'A');
     await fill('Script name', 'B');
     await click('Rename');

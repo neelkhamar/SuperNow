@@ -113,7 +113,10 @@ export function createActions(deps: ActionDeps): ActionHandlers {
         toasts.show({ kind: 'info', text: `Link to ${recordNumber} copied.`, lifeMs: DONE_MS });
       } catch {
         const error = await failed;
-        toasts.show({ kind: 'error', text: error ? lookupFailure(recordNumber, error) : 'Could not copy. Click the page, then try again.' });
+        toasts.show({
+          kind: 'error',
+          text: error ? lookupFailure(recordNumber, error) : 'Could not copy. Click the page, then try again.',
+        });
       }
     },
 

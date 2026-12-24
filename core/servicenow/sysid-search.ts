@@ -233,13 +233,21 @@ export function createSysIdSearch(deps: SearchDeps): SysIdSearch {
           const learned = await detectForm();
           found = learned ? await graphQlGroup(all, learned, next) : await eachTable(all, next);
         } else {
-          found = await graphQlGroup(all.filter((name) => !noGraphQl.has(name)), form, next);
+          found = await graphQlGroup(
+            all.filter((name) => !noGraphQl.has(name)),
+            form,
+            next,
+          );
           if (found && isParent(found)) {
             const answer = await batch(next);
             if (answer?.match) return answer.match;
           }
           // Without the batch API, the tables GraphQL cannot look in are asked one by one.
-          if (!found && !(await batch(next))) found = await eachTable(all.filter((name) => noGraphQl.has(name)), next);
+          if (!found && !(await batch(next)))
+            found = await eachTable(
+              all.filter((name) => noGraphQl.has(name)),
+              next,
+            );
         }
         return found ? { matched: found, table: await realTable(found, next) } : null;
       };
@@ -288,7 +296,13 @@ export function createSysIdSearch(deps: SearchDeps): SysIdSearch {
     /** Every base table, or null when sys_db_object cannot be read. Only an empty page ends it. */
     async function baseNames(): Promise<string[] | null> {
       try {
-        const rows = await listAll(client, 'sys_db_object', { query: BASES, orderBy: 'name', fields: ['name'], signal, timeout: groupTimeout * 2 });
+        const rows = await listAll(client, 'sys_db_object', {
+          query: BASES,
+          orderBy: 'name',
+          fields: ['name'],
+          signal,
+          timeout: groupTimeout * 2,
+        });
         const names = rows.map((row) => row.name ?? '').filter(isTableName);
         return names.length > 0 ? names : null;
       } catch (error) {
@@ -327,7 +341,11 @@ export function createSysIdSearch(deps: SearchDeps): SysIdSearch {
         [
           // Custom tables first, shared evenly between the lanes, so they are all answered in one round.
           async (next) => (await sweepGraphQl(viaGraphQl(custom), form, next, true)) ?? sweepGraphQl(viaGraphQl(others), form, next),
-          (next) => withoutGraphQl([...custom, ...others].filter((name) => noGraphQl.has(name)), next),
+          (next) =>
+            withoutGraphQl(
+              [...custom, ...others].filter((name) => noGraphQl.has(name)),
+              next,
+            ),
         ],
         signal,
       );
@@ -374,7 +392,10 @@ export function createSysIdSearch(deps: SearchDeps): SysIdSearch {
         }
         return null;
       };
-      const found = await firstFound(Array.from({ length: LANES }, () => lane), next);
+      const found = await firstFound(
+        Array.from({ length: LANES }, () => lane),
+        next,
+      );
       return found ?? withoutGraphQl(leftover, next);
     }
 
@@ -449,7 +470,10 @@ export function createSysIdSearch(deps: SearchDeps): SysIdSearch {
         }
         return null;
       };
-      return firstFound(Array.from({ length: LANES }, () => lane), next);
+      return firstFound(
+        Array.from({ length: LANES }, () => lane),
+        next,
+      );
     }
 
     /** Table API, one request for each table. The last resort. */
@@ -500,9 +524,7 @@ export function createSysIdSearch(deps: SearchDeps): SysIdSearch {
 
     /** The matched table may only be the parent of the record's real table. */
     async function realTable(matched: string, next: AbortSignal): Promise<string> {
-      const childless = known
-        ? !hasChildren(known, matched)
-        : customParents !== null && isCustom(matched) && !customParents.has(matched);
+      const childless = known ? !hasChildren(known, matched) : customParents !== null && isCustom(matched) && !customParents.has(matched);
       if (childless && !PARENTS.includes(matched)) return matched;
       try {
         const row = await client.get(matched, id, ['sys_class_name'], { signal: next, timeout: groupTimeout });
@@ -539,7 +561,10 @@ export function createSysIdSearch(deps: SearchDeps): SysIdSearch {
       for (const table of [METADATA, 'sys_user']) {
         for (const form of GRAPHQL_FORMS) {
           try {
-            const targets = [{ table, id }, { table, id: unusedSysId() }];
+            const targets = [
+              { table, id },
+              { table, id: unusedSysId() },
+            ];
             const { counts } = await graphQlCounts(client, targets, form, { signal, timeout: groupTimeout });
             if (typeof counts[0] === 'number' && counts[1] === 0) return (memory.form = form);
           } catch (error) {

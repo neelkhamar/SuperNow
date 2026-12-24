@@ -146,7 +146,10 @@ export function createChecks(deps: CheckDeps): (name: string) => Promise<CheckLi
       let works = false;
       for (const form of GRAPHQL_FORMS) {
         try {
-          const targets = [{ table, id }, { table, id: unusedSysId() }];
+          const targets = [
+            { table, id },
+            { table, id: unusedSysId() },
+          ];
           const { counts, errors } = await graphQlCounts(client, targets, form, { timeout: TIMEOUT });
           const [found, unused] = counts;
           const message = cleanMessage(errors[0]?.message ?? '');
@@ -181,7 +184,9 @@ export function createChecks(deps: CheckDeps): (name: string) => Promise<CheckLi
       });
       return sizes[0] === 1 && sizes[1] === 0
         ? pass(`Found a real id and not an unused one. Bodies are ${bodyFormat}.`)
-        : fail(`The answer had an unexpected shape (bodies: ${bodyFormat}, statuses: ${answers.map((item) => item.status).join(', ') || 'none'}).`);
+        : fail(
+            `The answer had an unexpected shape (bodies: ${bodyFormat}, statuses: ${answers.map((item) => item.status).join(', ') || 'none'}).`,
+          );
     },
 
     async search() {
@@ -268,7 +273,9 @@ export function createChecks(deps: CheckDeps): (name: string) => Promise<CheckLi
       const { text } = await client.getText(PAGES.backgroundScripts, { timeout: TIMEOUT });
       return SCRIPT_BOX.test(text)
         ? pass('The page has a box named "script" in its form, so the script editor can appear.')
-        : fail('No box named "script" was found in a form on the page, so the script editor will not appear. Your role may not open this page.');
+        : fail(
+            'No box named "script" was found in a form on the page, so the script editor will not appear. Your role may not open this page.',
+          );
     },
 
     async diffPage() {
@@ -280,7 +287,10 @@ export function createChecks(deps: CheckDeps): (name: string) => Promise<CheckLi
         answer = { status: 404, text: typeof error.body === 'string' ? error.body : '' };
       }
       const notFound = answer.status === 404 || /not found/i.test(answer.text);
-      if (!notFound) return fail(`A page answered at this address (HTTP ${answer.status}), so it may be a real ServiceNow page. The diff editor covers it.`);
+      if (!notFound)
+        return fail(
+          `A page answered at this address (HTTP ${answer.status}), so it may be a real ServiceNow page. The diff editor covers it.`,
+        );
       // Only whether a token is there; its value is never read or reported.
       const said = `The address gives a "not found" page (HTTP ${answer.status}), so the diff editor draws there.`;
       return TOKEN_IN_PAGE.test(answer.text)
@@ -290,9 +300,12 @@ export function createChecks(deps: CheckDeps): (name: string) => Promise<CheckLi
 
     async timeout() {
       const property = await readTimeoutProperty(client, { timeout: TIMEOUT });
-      if (!property) return fail('The table answered, but this property was not returned. It may not exist here, or your role cannot see it.');
+      if (!property)
+        return fail('The table answered, but this property was not returned. It may not exist here, or your role cannot see it.');
       const minutes = minutesOf(property.value);
-      return minutes === null ? fail('The property was read, but its value is not a number of minutes.') : pass(`Current value: ${minutes} minutes.`);
+      return minutes === null
+        ? fail('The property was read, but its value is not a number of minutes.')
+        : pass(`Current value: ${minutes} minutes.`);
     },
   };
 

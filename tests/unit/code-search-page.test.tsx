@@ -43,7 +43,9 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function render(options: { tabId?: number | null; url?: string; search?: (tabId: number, term: string) => Promise<CodeResults> } = {}) {
+async function render(
+  options: { tabId?: number | null; url?: string; search?: (tabId: number, term: string) => Promise<CodeResults> } = {},
+) {
   const { tabId = 7, url = `${ORIGIN}/home.do` } = options;
   const search = vi.fn(options.search ?? (() => Promise.resolve(RESULTS)));
   const readTab = vi.fn(() => Promise.resolve(url ? { url } : null));
@@ -99,7 +101,11 @@ describe('the code search page', () => {
     ]);
     expect(page.place.querySelector('.hits b')).toBeNull();
     expect([...page.place.querySelectorAll('.kind')].map((item) => item.textContent)).toEqual(['Script Include', 'UI Action']);
-    expect([...page.place.querySelectorAll('.lines li')].map((item) => item.textContent)).toEqual(['4var gr = new GlideRecord(table);', '1glide()', '2x']);
+    expect([...page.place.querySelectorAll('.lines li')].map((item) => item.textContent)).toEqual([
+      '4var gr = new GlideRecord(table);',
+      '1glide()',
+      '2x',
+    ]);
     expect([...page.place.querySelectorAll('mark')].map((item) => item.textContent)).toEqual(['Glide', 'glide']);
     // A field's name is shown only when a record matched in more than one.
     expect([...page.place.querySelectorAll('.field')].map((item) => item.textContent)).toEqual(['Script', 'Condition']);
@@ -113,7 +119,9 @@ describe('the code search page', () => {
   });
 
   it('says what the fallback searched, what it could not read, and when it kept only some', async () => {
-    const page = await render({ search: () => Promise.resolve({ source: 'tables', more: true, skipped: ['Client Script', 'UI Action'], hits: [] }) });
+    const page = await render({
+      search: () => Promise.resolve({ source: 'tables', more: true, skipped: ['Client Script', 'UI Action'], hits: [] }),
+    });
     await page.enter('gs.info');
     expect(page.status()).toEqual([
       'No records match "gs.info".',
@@ -144,7 +152,9 @@ describe('the code search page', () => {
   it('says to open code search again when its tab was closed or left the instance', async () => {
     const page = await render({ search: () => Promise.reject(new Error(NO_INSTANCE_TAB)) });
     await page.enter('gs');
-    expect(page.status()).toEqual(['Could not search. The ServiceNow tab this page was opened from was closed or left the instance. Open code search again from the palette there.']);
+    expect(page.status()).toEqual([
+      'Could not search. The ServiceNow tab this page was opened from was closed or left the instance. Open code search again from the palette there.',
+    ]);
   });
 
   it('shows only the latest search when an earlier one answers late', async () => {
@@ -163,7 +173,9 @@ describe('the code search page', () => {
 
 describe('marked', () => {
   it('marks each place the term is found, without regard to case', () => {
-    expect(renderToStaticMarkup(<code>{marked('Gr gr x GR', 'gr')}</code>)).toBe('<code><mark>Gr</mark> <mark>gr</mark> x <mark>GR</mark></code>');
+    expect(renderToStaticMarkup(<code>{marked('Gr gr x GR', 'gr')}</code>)).toBe(
+      '<code><mark>Gr</mark> <mark>gr</mark> x <mark>GR</mark></code>',
+    );
     expect(renderToStaticMarkup(<code>{marked('<i>', 'z')}</code>)).toBe('<code>&lt;i&gt;</code>');
     expect(renderToStaticMarkup(<code>{marked('abc', '')}</code>)).toBe('<code>abc</code>');
   });

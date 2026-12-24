@@ -12,7 +12,9 @@ test('without an instance tab: an instruction, no dead button, and it finds the 
   // The extension's own icon, from the package, beside the name.
   const icon = header.locator('img');
   await expect(icon).toHaveAttribute('alt', '');
-  await expect.poll(() => icon.evaluate((img: HTMLImageElement) => [new URL(img.currentSrc).pathname, img.naturalWidth])).toEqual(['/icon/48.png', 48]);
+  await expect
+    .poll(() => icon.evaluate((img: HTMLImageElement) => [new URL(img.currentSrc).pathname, img.naturalWidth]))
+    .toEqual(['/icon/48.png', 48]);
   expect(await icon.boundingBox()).toMatchObject({ width: 48, height: 48 });
   await expect(page.getByText('Open your ServiceNow instance in a tab and log in.')).toBeVisible();
   // Nothing to check yet, so Run check has no button or link. The settings below have their own tests.
@@ -34,7 +36,9 @@ test.describe('on an instance with limited access', () => {
     await expect(page.getByRole('button', { name: 'Copy results' })).toBeVisible({ timeout: 20_000 });
     const lines = page.getByRole('list', { name: 'Results' }).getByRole('listitem');
     const line = (text: string) => lines.filter({ hasText: text });
-    await expect(line('Read sys_db_object')).toContainText('Your role cannot read this (HTTP 403). The sys_id search will check common tables only.');
+    await expect(line('Read sys_db_object')).toContainText(
+      'Your role cannot read this (HTTP 403). The sys_id search will check common tables only.',
+    );
     await expect(line('GraphQL lookup')).toContainText('HTTP 404');
     await expect(line('v_plugin')).toContainText('Your role cannot read this (HTTP 403).');
     await expect(line('Code search API')).toContainText('HTTP 400');

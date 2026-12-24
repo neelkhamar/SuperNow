@@ -118,9 +118,7 @@ export const test = base.extend<Fixtures>({
       });
       if (answer.delay) await new Promise((resolve) => setTimeout(resolve, answer.delay));
       // The page may be gone, or the request cancelled, by now.
-      await route
-        .fulfill({ status: answer.status, contentType: answer.contentType, body: answer.body })
-        .catch(() => undefined);
+      await route.fulfill({ status: answer.status, contentType: answer.contentType, body: answer.body }).catch(() => undefined);
     });
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await use(context);

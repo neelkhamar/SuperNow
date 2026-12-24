@@ -12,11 +12,13 @@ Chrome extension (Manifest V3) for ServiceNow pages. Read `PLAN.md` fully before
 6. Only `core/storage` touches `chrome.storage`. Features never import from each other.
 7. No real hostnames, instance names or record data in the repo. Use `mock.service-now.com`.
 8. When the user changes a decision, update `PLAN.md` in the same change.
+9. Work on a branch named `feature/<short_message>` from `main`, and merge it by pull request. Before every push, run `npm run format`, then `npm run check`.
 
 ## Commands
 
 - `npm run dev`: development build with reload
-- `npm run check`: type check, lint, unit tests, build, browser tests; must pass before you say a task is done
+- `npm run format`: formats every file with Prettier; run it before every commit and push
+- `npm run check`: format check, type check, lint, unit tests, build, browser tests; must pass before you say a task is done
 - `npm run zip`: installable zip
 
 ## Reporting

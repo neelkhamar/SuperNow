@@ -111,9 +111,13 @@ describe('readPageContext', () => {
     const fromNavTo = readPageContext(navTo.view);
     expect(listOf(fromNavTo)).toEqual({ table: 'incident', query: 'active=true' });
     if (fromNavTo.kind === 'list') fromNavTo.open('/incident_list.do?sysparm_query=priority%3D1');
-    expect(navTo.assign).toHaveBeenCalledExactlyOnceWith(`/nav_to.do?uri=${encodeURIComponent('/incident_list.do?sysparm_query=priority%3D1')}`);
+    expect(navTo.assign).toHaveBeenCalledExactlyOnceWith(
+      `/nav_to.do?uri=${encodeURIComponent('/incident_list.do?sysparm_query=priority%3D1')}`,
+    );
 
-    const next = fakeWindow(`${ORIGIN}/now/nav/ui/classic/params/target/${encodeURIComponent('incident_list.do?sysparm_query=active=true')}`);
+    const next = fakeWindow(
+      `${ORIGIN}/now/nav/ui/classic/params/target/${encodeURIComponent('incident_list.do?sysparm_query=active=true')}`,
+    );
     const fromNext = readPageContext(next.view);
     expect(listOf(fromNext)).toEqual({ table: 'incident', query: 'active=true' });
     if (fromNext.kind === 'list') fromNext.open('/incident_list.do?sysparm_query=priority%3D1');

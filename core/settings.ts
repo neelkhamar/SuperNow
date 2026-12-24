@@ -14,7 +14,10 @@ const text = (max: number) => z.string().trim().min(1, 'Cannot be empty').max(ma
 const table = z.string().trim().refine(isTableName, 'Not a table name');
 
 const instanceSchema = z.object({
-  alias: z.string().trim().regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/, 'Use up to 32 letters, digits, - or _'),
+  alias: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/, 'Use up to 32 letters, digits, - or _'),
   // The extension runs only on ServiceNow's own hosts (the manifest's host_permissions).
   host: z
     .string()
@@ -25,14 +28,25 @@ const instanceSchema = z.object({
 });
 
 const shortcutSchema = z.object({
-  key: z.string().trim().toLowerCase().regex(/^[a-z]{1,8}$/, 'Use 1 to 8 letters'),
+  key: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z]{1,8}$/, 'Use 1 to 8 letters'),
   label: text(60),
   table,
-  searchFields: z.array(z.string().trim().regex(FIELD, 'Not a field name'), 'Must be a list').min(1, 'Name at least one field').max(4, 'At most 4 fields'),
+  searchFields: z
+    .array(z.string().trim().regex(FIELD, 'Not a field name'), 'Must be a list')
+    .min(1, 'Name at least one field')
+    .max(4, 'At most 4 fields'),
 });
 
 const prefixSchema = z.object({
-  prefix: z.string().trim().toUpperCase().regex(/^[A-Z]{2,8}$/, 'Use 2 to 8 letters'),
+  prefix: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2,8}$/, 'Use 2 to 8 letters'),
   table,
 });
 
@@ -98,20 +112,32 @@ function unique<T>(list: T[], key: (item: T) => string, what: string, context: z
 
 /** A section left out of a file gets its default. */
 const settingsSchema = z
-  .object({
-    version: z.literal(1, 'Not a settings file for this version: "version" must be 1'),
-    features: z
-      .object(
-        Object.fromEntries(featureIds.map((id) => [id, z.boolean('Must be true or false').default(true)])) as Record<FeatureId, z.ZodDefault<z.ZodBoolean>>,
-        'Must be a list of switches',
-      )
-      .default(allOn),
-    tabGroups: z.boolean('Must be true or false').default(false),
-    instances: z.array(instanceSchema, 'Must be a list').max(100, 'At most 100').default([]),
-    shortcuts: z.array(shortcutSchema, 'Must be a list').max(50, 'At most 50').default(() => defaultSettings().shortcuts),
-    numberPrefixes: z.array(prefixSchema, 'Must be a list').max(100, 'At most 100').default(() => defaultSettings().numberPrefixes),
-    linkCommands: z.array(linkSchema, 'Must be a list').max(50, 'At most 50').default([]),
-  }, 'Not a settings file')
+  .object(
+    {
+      version: z.literal(1, 'Not a settings file for this version: "version" must be 1'),
+      features: z
+        .object(
+          Object.fromEntries(featureIds.map((id) => [id, z.boolean('Must be true or false').default(true)])) as Record<
+            FeatureId,
+            z.ZodDefault<z.ZodBoolean>
+          >,
+          'Must be a list of switches',
+        )
+        .default(allOn),
+      tabGroups: z.boolean('Must be true or false').default(false),
+      instances: z.array(instanceSchema, 'Must be a list').max(100, 'At most 100').default([]),
+      shortcuts: z
+        .array(shortcutSchema, 'Must be a list')
+        .max(50, 'At most 50')
+        .default(() => defaultSettings().shortcuts),
+      numberPrefixes: z
+        .array(prefixSchema, 'Must be a list')
+        .max(100, 'At most 100')
+        .default(() => defaultSettings().numberPrefixes),
+      linkCommands: z.array(linkSchema, 'Must be a list').max(50, 'At most 50').default([]),
+    },
+    'Not a settings file',
+  )
   .superRefine((settings, context) => {
     unique(settings.instances, (item) => item.host, 'Host', context, 'instances');
     unique(settings.instances, (item) => item.alias.toLowerCase(), 'Alias', context, 'instances');
@@ -192,9 +218,33 @@ export function describeChanges(current: Settings, next: Settings): string[] {
     if (removed.length > 0) parts.push(`remove ${removed.join(', ')}`);
     if (parts.length > 0) lines.push(`${title}: ${parts.join('; ')}.`);
   };
-  section('Instances', current.instances, next.instances, (item) => item.host, (item) => `${item.alias} (${item.host})`);
-  section('Shortcuts', current.shortcuts, next.shortcuts, (item) => item.key, (item) => `${item.key} (${item.label})`);
-  section('Record number prefixes', current.numberPrefixes, next.numberPrefixes, (item) => item.prefix, (item) => item.prefix);
-  section('Link commands', current.linkCommands, next.linkCommands, (item) => item.label.toLowerCase(), (item) => item.label);
+  section(
+    'Instances',
+    current.instances,
+    next.instances,
+    (item) => item.host,
+    (item) => `${item.alias} (${item.host})`,
+  );
+  section(
+    'Shortcuts',
+    current.shortcuts,
+    next.shortcuts,
+    (item) => item.key,
+    (item) => `${item.key} (${item.label})`,
+  );
+  section(
+    'Record number prefixes',
+    current.numberPrefixes,
+    next.numberPrefixes,
+    (item) => item.prefix,
+    (item) => item.prefix,
+  );
+  section(
+    'Link commands',
+    current.linkCommands,
+    next.linkCommands,
+    (item) => item.label.toLowerCase(),
+    (item) => item.label,
+  );
   return lines;
 }

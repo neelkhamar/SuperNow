@@ -19,7 +19,10 @@ it('keeps a table list for each host, fresh for 24 hours', async () => {
 it('keeps menu pages for each host, fresh for 24 hours', async () => {
   let now = 1_000_000;
   const store = createStore(memoryArea(), () => now);
-  const pages = [{ title: 'Open', path: '/incident_list.do', table: 'incident' }, { title: 'Stats', path: '/stats.do' }];
+  const pages = [
+    { title: 'Open', path: '/incident_list.do', table: 'incident' },
+    { title: 'Stats', path: '/stats.do' },
+  ];
   await store.setMenu(HOST, pages);
   now += 24 * 3_600_000 - 1;
   expect(await store.getMenu(HOST)).toEqual({ pages, fresh: true });

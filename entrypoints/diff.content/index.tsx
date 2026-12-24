@@ -37,7 +37,12 @@ export default defineContentScript({
     const { search } = createInstanceSearch(host, client);
     const load = async (sysId: string, signal: AbortSignal, onFullSearch: () => void) => {
       try {
-        return await loadScript({ client, search }, sysId, AbortSignal.any([signal, AbortSignal.timeout(LOAD_TIMEOUT_MS * 8)]), onFullSearch);
+        return await loadScript(
+          { client, search },
+          sysId,
+          AbortSignal.any([signal, AbortSignal.timeout(LOAD_TIMEOUT_MS * 8)]),
+          onFullSearch,
+        );
       } catch (error) {
         // Without a token on this page every read is refused, which looks like an expired session.
         if (error instanceof SessionExpired && !(await readToken().catch(() => null))) {

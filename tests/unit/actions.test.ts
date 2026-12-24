@@ -226,7 +226,11 @@ describe('Refresh', () => {
   });
 
   it.each<[string, Partial<MockOptions>, RegExp]>([
-    ['the tables', { forbidden: ['sys_db_object'] }, /^The table list could not be read, so the palette uses \d+ common tables\. Your role cannot do this/],
+    [
+      'the tables',
+      { forbidden: ['sys_db_object'] },
+      /^The table list could not be read, so the palette uses \d+ common tables\. Your role cannot do this/,
+    ],
     ['the menu', { forbidden: ['sys_app_module'] }, /^The tables were reloaded, but the menu could not be read\. Your role cannot do this/],
     ['anything, as the session has ended', { loggedIn: false }, /^Your ServiceNow session has expired\./],
   ])('says why when it cannot read %s', async (_, mock, text) => {
@@ -265,7 +269,10 @@ describe('Code search', () => {
     expect(ok.toasts.current()).toBeNull();
     const failed = actions({ openCodeSearch: () => Promise.reject(new Error('No answer')) });
     await failed.run('command.codeSearch');
-    expect(failed.toasts.current()).toEqual({ kind: 'error', text: 'The code search page could not be opened. Reload this page and try again.' });
+    expect(failed.toasts.current()).toEqual({
+      kind: 'error',
+      text: 'The code search page could not be opened. Reload this page and try again.',
+    });
   });
 });
 
@@ -327,7 +334,10 @@ describe('list tools', () => {
     ['active=true^priority=1', '/incident_list.do?sysparm_query=active%3Dtrue%5Epriority%3D1'],
     ['  priority=1  ', '/incident_list.do?sysparm_query=priority%3D1'],
     // A pasted list address: its query.
-    ['https://mock.service-now.com/incident_list.do?sysparm_query=active%3Dfalse&sysparm_view=ess', '/incident_list.do?sysparm_query=active%3Dfalse'],
+    [
+      'https://mock.service-now.com/incident_list.do?sysparm_query=active%3Dfalse&sysparm_view=ess',
+      '/incident_list.do?sysparm_query=active%3Dfalse',
+    ],
     ['sysparm_query=state=2', '/incident_list.do?sysparm_query=state%3D2'],
     // Nothing: the whole list.
     ['', '/incident_list.do'],

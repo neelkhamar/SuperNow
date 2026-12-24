@@ -56,7 +56,10 @@ async function render(load: () => Promise<PaletteData> = () => Promise.resolve(D
   const handlers = Object.fromEntries(
     (Object.keys(ACTIONS) as ActionId[]).map((id) => [
       id,
-      (input: string, context: { mode: string; scope: (key: string, text: string) => void; filter: (table: string, query: string) => void }) => {
+      (
+        input: string,
+        context: { mode: string; scope: (key: string, text: string) => void; filter: (table: string, query: string) => void },
+      ) => {
         calls.push([id, input, context.mode]);
         if (id === 'shortcut.scope') context.scope(input.split(':')[0] ?? '', input.split(':')[1] ?? '');
         if (id === 'list.filter') context.filter(input, 'active=true');

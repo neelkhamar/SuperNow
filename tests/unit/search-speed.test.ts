@@ -43,17 +43,21 @@ describe('palette search on a large instance', () => {
     const search = createSearch(data);
     search.quick('warm up');
     const slowest = Math.max(
-      ...['i', 'in', 'inc', 'inci', 'incid', 'incident', 'sys_', 'sys_script', 'table 12', 'zzz'].map((query) => time(() => search.quick(query)).ms),
+      ...['i', 'in', 'inc', 'inci', 'incid', 'incident', 'sys_', 'sys_script', 'table 12', 'zzz'].map(
+        (query) => time(() => search.quick(query)).ms,
+      ),
     );
     expect(slowest).toBeLessThan(15);
   });
 
   it('adds fuzzy matches in under 60 ms, even when thousands of entries share a piece of the query', () => {
     const search = createSearch(data);
-    const prepared = Math.min(...Array.from({ length: 5 }, () => {
+    const prepared = Math.min(
+      ...Array.from({ length: 5 }, () => {
         const fresh = createSearch(data);
         return once(() => fresh.prepare()).ms;
-      }));
+      }),
+    );
     expect(prepared).toBeLessThan(150);
     search.prepare();
     for (const query of ['incdent', 'sys_scirpt', 'tabel', 'tabel 12', 'xqzv']) {

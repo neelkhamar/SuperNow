@@ -33,7 +33,8 @@ const what = (table: string | null) => (table ? `the ${table} list` : 'the home 
 export function omniboxTarget(text: string, instances: readonly Instance[]): Target {
   const { name, table, extra } = readTyped(text);
   const instance = extra ? undefined : instances.find((item) => item.alias.toLowerCase() === name);
-  if (instance) return { kind: 'instance', url: address(instance.host, table), text: `Open ${what(table)} of ${instance.alias} (${instance.host})` };
+  if (instance)
+    return { kind: 'instance', url: address(instance.host, table), text: `Open ${what(table)} of ${instance.alias} (${instance.host})` };
   if (!extra && SUBDOMAIN.test(name)) {
     const host = `${name}.service-now.com`;
     return { kind: 'instance', url: address(host, table), text: `Open ${what(table)} of ${host}` };

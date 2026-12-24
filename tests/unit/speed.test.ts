@@ -12,9 +12,9 @@ afterEach(() => void vi.useRealTimers());
 
 /** A record in the last base table that the full search reaches. */
 const LAST_BASE = '90000000000000000000000000000009';
-const big = () => setup({ tables: bigTables(), latency: slowInstance, records: { ...mockOptions().records, [LAST_BASE]: 'zz_table_5848' } });
-const find = (parts: ReturnType<typeof setup>, id: string) =>
-  onFakeClock(() => parts.search(id, { signal: new AbortController().signal }));
+const big = () =>
+  setup({ tables: bigTables(), latency: slowInstance, records: { ...mockOptions().records, [LAST_BASE]: 'zz_table_5848' } });
+const find = (parts: ReturnType<typeof setup>, id: string) => onFakeClock(() => parts.search(id, { signal: new AbortController().signal }));
 
 describe('first search on a new instance', () => {
   it.each([

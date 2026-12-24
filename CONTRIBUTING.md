@@ -14,30 +14,43 @@ npm run dev
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Development build that reloads as you edit |
-| `npm run typecheck` | Type check |
-| `npm run lint` | ESLint, with no warnings allowed |
-| `npm test` | Unit tests |
-| `npm run build` | Production build in `.output/chrome-mv3` |
-| `npm run test:e2e` | Browser tests on the last production build |
-| `npm run check` | All of the above except `dev`, in order |
-| `npm run zip` | The zip file to install, in `.output/` |
+| Command                | What it does                                                              |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `npm run dev`          | Development build that reloads as you edit                                |
+| `npm run format`       | Formats every file with Prettier                                          |
+| `npm run format:check` | Lists the files that are not formatted, and changes nothing               |
+| `npm run typecheck`    | Type check                                                                |
+| `npm run lint`         | ESLint, with no warnings allowed                                          |
+| `npm test`             | Unit tests                                                                |
+| `npm run build`        | Production build in `.output/chrome-mv3`                                  |
+| `npm run test:e2e`     | Browser tests on the last production build                                |
+| `npm run check`        | All of the above except `dev` and `format`, in order, from `format:check` |
+| `npm run zip`          | The zip file to install, in `.output/`                                    |
 
 ## Make a change
 
 1. Create a branch from `main` named `feature/<short-description>`, such as `feature/list-query-filter`.
 2. Make the change, with tests.
 3. Add a line to [CHANGELOG.md](CHANGELOG.md) if users will notice it.
-4. Run `npm run check`.
+4. Run `npm run format`, then `npm run check`.
 5. Push the branch, open a pull request to `main` and fill in the template.
 
 Write commit subjects as an instruction, such as "Add the list query filter". Use the body to say why.
 
+Prettier formats every file, with the settings in [.prettierrc.json](.prettierrc.json). Your editor can format on save with the Prettier extension; it reads the same settings.
+
 ### Checks on every pull request
 
-GitHub Actions runs the [CI workflow](.github/workflows/ci.yml) on every pull request: the type check, lint, unit tests, browser tests and speed tests. Its **All checks** job passes only when all of them pass, and `main` accepts a pull request only then. Nobody can push to `main` directly.
+GitHub Actions runs the [CI workflow](.github/workflows/ci.yml) on every pull request, in four jobs:
+
+| Job                       | What it runs                                  |
+| ------------------------- | --------------------------------------------- |
+| Lint and formatting       | `npm run format:check`, then `npm run lint`   |
+| Type check and unit tests | `npm run typecheck`, then `npm test`          |
+| Browser tests             | The build, then the browser tests             |
+| Speed tests               | The build, then the speed tests, on their own |
+
+The **All checks** job passes only when all four pass, and `main` accepts a pull request only then. A failed check blocks the merge until a new commit on the branch fixes it. Nobody can push to `main` directly.
 
 If a check fails, open the run from the pull request. The browser and speed jobs attach their test results to the run.
 
@@ -52,14 +65,14 @@ If a check fails, open the run from the pull request. The browser and speed jobs
 
 ## Structure
 
-| Folder | What it holds |
-| --- | --- |
-| `entrypoints/` | What Chrome loads: the service worker, content scripts and extension pages |
-| `features/` | One folder per feature |
-| `core/` | ServiceNow client, storage, messaging and settings |
-| `ui/` | Shared interface parts and styles |
-| `tests/unit/`, `tests/e2e/` | Unit tests and browser tests |
-| `tests/mock/` | The simulated ServiceNow instance |
+| Folder                      | What it holds                                                              |
+| --------------------------- | -------------------------------------------------------------------------- |
+| `entrypoints/`              | What Chrome loads: the service worker, content scripts and extension pages |
+| `features/`                 | One folder per feature                                                     |
+| `core/`                     | ServiceNow client, storage, messaging and settings                         |
+| `ui/`                       | Shared interface parts and styles                                          |
+| `tests/unit/`, `tests/e2e/` | Unit tests and browser tests                                               |
+| `tests/mock/`               | The simulated ServiceNow instance                                          |
 
 `features/` may import from `core/` and `ui/`, but never from another feature. Only `core/storage` uses `chrome.storage`. ESLint checks both.
 

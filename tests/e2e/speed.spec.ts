@@ -85,7 +85,11 @@ test.describe('speed on a large, slow instance', () => {
     await time('new instance: last of the other base tables', 13, LAST_BASE, `/zz_table_5848.do?sys_id=${LAST_BASE}`);
 
     // Later: the table list and what was learned are stored.
-    await expect.poll(() => worker.evaluate((key) => chrome.storage.local.get(key).then((items) => key in items), `tables:${HOST}`), { timeout: 30_000 }).toBe(true);
+    await expect
+      .poll(() => worker.evaluate((key) => chrome.storage.local.get(key).then((items) => key in items), `tables:${HOST}`), {
+        timeout: 30_000,
+      })
+      .toBe(true);
     await reload();
     await time('later: common table', 2, IDS.incident, `/incident.do?sys_id=${IDS.incident}`);
     await reload();

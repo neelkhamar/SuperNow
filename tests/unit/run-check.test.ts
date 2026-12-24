@@ -48,7 +48,9 @@ describe('checks', () => {
     const bases = tables.filter((table) => table.parent === '').length;
     expect((await one('tables'))?.detail).toMatch(new RegExp(`^${tables.length} tables, ${bases} base tables, read in [\\d.]+ s\\.$`));
     const search = (await one('search'))?.detail;
-    expect(search).toMatch(/^A record that exists opened in [\d.]+ s\. An id that does not exist: every table checked in [\d.]+ s \(first look [\d.]+ s\)\./);
+    expect(search).toMatch(
+      /^A record that exists opened in [\d.]+ s\. An id that does not exist: every table checked in [\d.]+ s \(first look [\d.]+ s\)\./,
+    );
     expect(search).toContain('Lookups: GraphQL with "sys_id"; batch API works.');
     expect(search).toContain(`Base tables: ${bases}.`);
     expect(search).toContain('Tables skipped: 0.');
@@ -57,7 +59,9 @@ describe('checks', () => {
     expect((await one('menu'))?.detail).toBe(
       '5 active menu items. Link types: LIST 2, NEW 1, DIRECT 1, HOMEPAGE 1. List items: 2, 1 with a filter and 0 with arguments. Pages the palette can open: 4.',
     );
-    expect((await one('recordNumber'))?.detail).toMatch(/^A task was found by its number in [\d.]+ s, and opens in the form of its own class, incident\.$/);
+    expect((await one('recordNumber'))?.detail).toMatch(
+      /^A task was found by its number in [\d.]+ s, and opens in the form of its own class, incident\.$/,
+    );
     expect((await one('timeout'))?.detail).toBe('Current value: 30 minutes.');
     expect((await one('codeSearch'))?.detail).toMatch(/^Answered in [\d.]+ s, in the shape SuperNow reads\.$/);
     expect((await one('scriptsPage'))?.detail).toBe('The page has a box named "script" in its form, so the script editor can appear.');
@@ -79,10 +83,22 @@ describe('checks', () => {
     ['recordNumber', { forbidden: ['task'] }, 'HTTP 403'],
     ['xml', { xml: 'missing' }, 'HTTP 404'],
     ['codeSearch', { codeSearch: false }, 'HTTP 400'],
-    ['codeSearch', { codeSearch: 'other-shape' }, 'but not in the shape SuperNow reads, so code search searches the script tables instead.'],
+    [
+      'codeSearch',
+      { codeSearch: 'other-shape' },
+      'but not in the shape SuperNow reads, so code search searches the script tables instead.',
+    ],
     ['scriptsPage', { scriptBox: false }, 'No box named "script" was found in a form on the page, so the script editor will not appear.'],
-    ['diffPage', { diffEditorPage: 'exists' }, 'A page answered at this address (HTTP 200), so it may be a real ServiceNow page. The diff editor covers it.'],
-    ['diffPage', { tokenPlace: 'gsft_main' }, 'The page does not carry the session token, so records cannot be loaded by sys_id there. Pasting still works.'],
+    [
+      'diffPage',
+      { diffEditorPage: 'exists' },
+      'A page answered at this address (HTTP 200), so it may be a real ServiceNow page. The diff editor covers it.',
+    ],
+    [
+      'diffPage',
+      { tokenPlace: 'gsft_main' },
+      'The page does not carry the session token, so records cannot be loaded by sys_id there. Pasting still works.',
+    ],
     ['timeout', { timeoutMinutes: null }, 'this property was not returned'],
     ['timeout', { timeoutMinutes: 'x' }, 'not a number'],
   ])('%s fails with a reason: %j', async (name, changes, reason) => {

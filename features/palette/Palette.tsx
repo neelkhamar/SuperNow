@@ -132,7 +132,10 @@ function Dialog({ control, handlers, data: dataStore, live, page: readPage }: Pr
     : home && view
       ? [
           ...view.shortcuts.map((shortcut) => ({ id: `shortcut:${shortcut.key}`, run: () => enterScope(shortcut, '') })),
-          ...commands.map((command) => ({ id: `command:${command.action.id}:${command.action.input}`, run: (mode: OpenMode) => run(command.action, mode) })),
+          ...commands.map((command) => ({
+            id: `command:${command.action.id}:${command.action.input}`,
+            run: (mode: OpenMode) => run(command.action, mode),
+          })),
         ]
       : filter
         ? []
@@ -537,7 +540,13 @@ function scopeText(scope: Shortcut, state: LiveState): string {
   }
 }
 
-function ScopedResults({ scope, state, results, rowClass, run }: RowProps & { scope: Shortcut; state: LiveState; results: readonly Result[] }) {
+function ScopedResults({
+  scope,
+  state,
+  results,
+  rowClass,
+  run,
+}: RowProps & { scope: Shortcut; state: LiveState; results: readonly Result[] }) {
   if (results.length === 0) return <div className={state.status === 'failed' ? 'none failed' : 'none'}>{scopeText(scope, state)}</div>;
   return results.map((result, index) => <ResultRow key={result.key} result={result} index={index} rowClass={rowClass} run={run} />);
 }

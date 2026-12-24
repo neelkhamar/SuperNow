@@ -41,8 +41,8 @@ export function ShortcutStep() {
         </p>
       ) : (
         <p role="status" className="warning">
-          The palette has no keyboard shortcut. Another extension may use the same keys. Choose your own keys on
-          Chrome&apos;s shortcut page.
+          The palette has no keyboard shortcut. Another extension may use the same keys. Choose your own keys on Chrome&apos;s shortcut
+          page.
         </p>
       )}
       <div className="buttons">
@@ -60,8 +60,8 @@ export function OpenStep({ instances }: { instances: readonly Instance[] }) {
     <section aria-labelledby="step-open">
       <h2 id="step-open">3. Open an instance and run the check</h2>
       <p>
-        Open your ServiceNow instance in a tab and log in. Then run the check on the Options page. It tests what SuperNow
-        can use on your instance, and changes nothing.
+        Open your ServiceNow instance in a tab and log in. Then run the check on the Options page. It tests what SuperNow can use on your
+        instance, and changes nothing.
       </p>
       {instances.length > 0 && (
         <ul className="lines links" aria-label="Your instances">

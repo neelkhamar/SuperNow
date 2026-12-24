@@ -1,0 +1,9 @@
+# Generated or downloaded
+.output/
+.wxt/
+node_modules/
+test-results/
+playwright-report/
+package-lock.json
+# The design reference is a mock-up kept as it was received.
+docs/

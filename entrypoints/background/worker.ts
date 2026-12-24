@@ -36,10 +36,7 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function createWorker(api: WorkerApi, deps: WorkerDeps) {
   /** Sends to the top frame. If nothing there answers, adds the content script and tries once more. */
-  async function sendToPage<T extends Message['type']>(
-    tabId: number,
-    message: Extract<Message, { type: T }>,
-  ): Promise<Answers[T]> {
+  async function sendToPage<T extends Message['type']>(tabId: number, message: Extract<Message, { type: T }>): Promise<Answers[T]> {
     const send = () => readAnswer<T>(api.tabs.sendMessage(tabId, message, { frameId: 0 }));
     const trySend = async () => {
       try {
@@ -87,8 +84,7 @@ export function createWorker(api: WorkerApi, deps: WorkerDeps) {
   };
 
   async function readToken(tabId: number) {
-    const read = (allFrames: boolean) =>
-      api.scripting.executeScript({ target: { tabId, allFrames }, world: 'MAIN', func: readFrameToken });
+    const read = (allFrames: boolean) => api.scripting.executeScript({ target: { tabId, allFrames }, world: 'MAIN', func: readFrameToken });
     // One frame that Chrome will not let us read must not hide the others.
     const results = await read(true).catch(() => read(false));
     return pickToken(results.map((item) => item.result).filter((frame): frame is FrameToken => !!frame));

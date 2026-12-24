@@ -11,7 +11,8 @@ import '@/ui/page.css';
 // The instance tab that opened this page (PLAN.md section 8.6).
 const tab = Number(new URLSearchParams(location.search).get('tab'));
 const readTab = (tabId: number) => browser.tabs.get(tabId).catch(() => null);
-const search = (tabId: number, term: string) => readAnswer<'code.search'>(browser.runtime.sendMessage({ type: 'code.search', tabId, term }));
+const search = (tabId: number, term: string) =>
+  readAnswer<'code.search'>(browser.runtime.sendMessage({ type: 'code.search', tabId, term }));
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>

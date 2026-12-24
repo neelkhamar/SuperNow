@@ -52,13 +52,22 @@ function setup(tabs: FakeTab[], groups: Array<{ id: number; title: string; color
   return { api, grouper, update, groups };
 }
 
-const tab = (id: number, url: string, extra: Partial<FakeTab> = {}): FakeTab => ({ id, url, windowId: 1, groupId: -1, pinned: false, ...extra });
+const tab = (id: number, url: string, extra: Partial<FakeTab> = {}): FakeTab => ({
+  id,
+  url,
+  windowId: 1,
+  groupId: -1,
+  pinned: false,
+  ...extra,
+});
 
 describe('tab groups', () => {
   it('names a group after the instance and colours it by environment', () => {
     expect(groupLook(settings, 'mock.service-now.com')).toEqual({ title: 'dev1', color: 'green' });
     expect(groupLook(settings, 'second.mock.service-now.com')).toEqual({ title: 'prod', color: 'red' });
-    expect(groupLook({ ...settings, instances: [{ alias: 't', host: 'mock.service-now.com', env: 'test' }] }, 'mock.service-now.com')).toEqual({
+    expect(
+      groupLook({ ...settings, instances: [{ alias: 't', host: 'mock.service-now.com', env: 'test' }] }, 'mock.service-now.com'),
+    ).toEqual({
       title: 't',
       color: 'yellow',
     });

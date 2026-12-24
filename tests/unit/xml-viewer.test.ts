@@ -7,7 +7,7 @@ import { IDS } from '../mock/instance';
 import { setup } from './helpers';
 
 describe('formatXml', () => {
-  it('puts each element on its own line, and keeps text on its element\'s line', () => {
+  it("puts each element on its own line, and keeps text on its element's line", () => {
     expect(formatXml('<?xml version="1.0"?><xml><incident><number>INC1</number><empty/><none></none></incident></xml>')).toBe(
       [
         '<?xml version="1.0"?>',
@@ -25,7 +25,15 @@ describe('formatXml', () => {
   it('keeps CDATA, comments, quoted ">" and "<" in text exactly', () => {
     const script = '<![CDATA[if (a < b && c > d) {\n  gs.info("x");\n}]]>';
     expect(formatXml(`<xml><!-- a > b --><r a="x > y" b='<'><script>${script}</script><t>a &lt; b</t></r></xml>`)).toBe(
-      ['<xml>', '  <!-- a > b -->', `  <r a="x > y" b='<'>`, `    <script>${script}</script>`, '    <t>a &lt; b</t>', '  </r>', '</xml>'].join('\n'),
+      [
+        '<xml>',
+        '  <!-- a > b -->',
+        `  <r a="x > y" b='<'>`,
+        `    <script>${script}</script>`,
+        '    <t>a &lt; b</t>',
+        '  </r>',
+        '</xml>',
+      ].join('\n'),
     );
   });
 
@@ -35,7 +43,15 @@ describe('formatXml', () => {
   });
 
   it('keeps all the text of mixed content and stray text', () => {
-    expect(formatXml('<xml><p>one <b>two</b> three</p></xml>').split('\n')).toEqual(['<xml>', '  <p>', '    one ', '    <b>two</b>', '     three', '  </p>', '</xml>']);
+    expect(formatXml('<xml><p>one <b>two</b> three</p></xml>').split('\n')).toEqual([
+      '<xml>',
+      '  <p>',
+      '    one ',
+      '    <b>two</b>',
+      '     three',
+      '  </p>',
+      '</xml>',
+    ]);
   });
 });
 
@@ -90,7 +106,9 @@ describe('loadRecord', () => {
       short_description: 'Printer jammed',
       caller_id: IDS.user,
     });
-    expect(instance.api('/api/now/table/incident/').map((request) => new URL(request.url).search)).toEqual(['?sysparm_exclude_reference_link=true']);
+    expect(instance.api('/api/now/table/incident/').map((request) => new URL(request.url).search)).toEqual([
+      '?sysparm_exclude_reference_link=true',
+    ]);
   });
 
   it('says the record is not found when neither has it', async () => {

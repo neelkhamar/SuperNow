@@ -44,4 +44,3 @@ export async function loadRecord(client: SnClient, table: string, sysId: string,
     source: 'The XML page was refused, so this is the record from the Table API, as JSON.',
   };
 }
-

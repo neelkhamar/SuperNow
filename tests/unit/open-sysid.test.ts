@@ -56,7 +56,10 @@ describe('opening a sys_id', () => {
   });
 
   it('says so when the tab cannot be opened', async () => {
-    const { toasts, open } = setup(() => Promise.resolve(record), vi.fn(() => Promise.reject(new Error('gone'))));
+    const { toasts, open } = setup(
+      () => Promise.resolve(record),
+      vi.fn(() => Promise.reject(new Error('gone'))),
+    );
     await open(IDS.incident, 'new');
     expect(toasts.current()).toMatchObject({ kind: 'error', text: expect.stringContaining('could not be opened') as string });
   });

@@ -17,8 +17,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: Lint and formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Prettier lists every file that is not formatted. Run `npm run format` to fix them.
+      - run: npm run format:check
+      - run: npm run lint
+
   static:
-    name: Type check, lint and unit tests
+    name: Type check and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,7 +44,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run lint
       - run: npm test
 
   browser:
@@ -78,17 +92,19 @@ jobs:
   result:
     name: All checks
     if: always()
-    needs: [static, browser, speed]
+    needs: [lint, static, browser, speed]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Fail unless every job passed
         env:
+          LINT: ${{ needs.lint.result }}
           STATIC: ${{ needs.static.result }}
           BROWSER: ${{ needs.browser.result }}
           SPEED: ${{ needs.speed.result }}
         run: |
-          echo "Type check, lint and unit tests: $STATIC"
+          echo "Lint and formatting: $LINT"
+          echo "Type check and unit tests: $STATIC"
           echo "Browser tests: $BROWSER"
           echo "Speed tests: $SPEED"
-          [ "$STATIC" = success ] && [ "$BROWSER" = success ] && [ "$SPEED" = success ]
+          [ "$LINT" = success ] && [ "$STATIC" = success ] && [ "$BROWSER" = success ] && [ "$SPEED" = success ]

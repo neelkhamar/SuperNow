@@ -11,7 +11,9 @@ test.describe('the background script editor', () => {
     await expect(home.locator('textarea[name="script"]')).toBeHidden();
     await home.evaluate(() => {
       Object.assign(window, { pageKeys: 0 });
-      document.addEventListener('keydown', () => Object.assign(window, { pageKeys: (window as unknown as { pageKeys: number }).pageKeys + 1 }));
+      document.addEventListener('keydown', () =>
+        Object.assign(window, { pageKeys: (window as unknown as { pageKeys: number }).pageKeys + 1 }),
+      );
     });
     await typeScript(editor, 'var count = 1;');
     await expect(home.locator('textarea[name="script"]')).toHaveValue('var count = 1;');

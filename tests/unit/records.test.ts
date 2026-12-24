@@ -60,6 +60,9 @@ describe('record numbers', () => {
       html: `<a href="${url}">INC0010001: Printer &#60;b&#62;jammed&#60;/b&#62; &#38; &#34;stuck&#34;</a>`,
       text: `INC0010001: Printer <b>jammed</b> & "stuck" ${url}`,
     });
-    expect(recordLink(ORIGIN, { ...record, shortDescription: '' })).toEqual({ html: `<a href="${url}">INC0010001</a>`, text: `INC0010001 ${url}` });
+    expect(recordLink(ORIGIN, { ...record, shortDescription: '' })).toEqual({
+      html: `<a href="${url}">INC0010001</a>`,
+      text: `INC0010001 ${url}`,
+    });
   });
 });

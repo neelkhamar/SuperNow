@@ -22,7 +22,9 @@ it('contains no real instance hostname', () => {
 });
 
 it('writes to an instance only from setSessionTimeout in the client', () => {
-  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'core', 'features', 'entrypoints', 'ui'], { encoding: 'utf8' })
+  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'core', 'features', 'entrypoints', 'ui'], {
+    encoding: 'utf8',
+  })
     .split('\n')
     .filter((file) => /\.tsx?$/.test(file));
   expect(files).toContain('core/servicenow/client.ts');

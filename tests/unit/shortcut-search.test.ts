@@ -158,7 +158,9 @@ describe('the live search', () => {
     await vi.runAllTimersAsync();
     expect(refused).toHaveBeenCalledWith(plugins);
     expect(search.current()).toEqual({ status: 'failed', text: refusedText(plugins) });
-    expect(refusedText(plugins)).toBe('This instance refused v_plugin, so the "p" shortcut is now hidden here. Run check on the Options page says why.');
+    expect(refusedText(plugins)).toBe(
+      'This instance refused v_plugin, so the "p" shortcut is now hidden here. Run check on the Options page says why.',
+    );
   });
 
   it('says what went wrong otherwise, and keeps the shortcut', async () => {

@@ -19,9 +19,7 @@ interface State {
 
 type Change =
   /** New saved settings. `adopt` replaces the page's changes, as after Save, import or reset. */
-  | { type: 'saved'; saved: SavedSettings; adopt: boolean }
-  | { type: 'edit'; draft: Draft }
-  | { type: 'undo' };
+  { type: 'saved'; saved: SavedSettings; adopt: boolean } | { type: 'edit'; draft: Draft } | { type: 'undo' };
 
 function reduce(state: State, change: Change): State {
   switch (change.type) {
@@ -226,9 +224,8 @@ export function SettingsPage() {
       <section id="tab-groups" aria-labelledby="tab-groups-title">
         <h2 id="tab-groups-title">Tab groups</h2>
         <p>
-          Puts each instance&apos;s tabs in a group named after it, coloured by environment: green for dev, yellow for
-          test, red for production and grey for an instance that is not listed below. A tab that is already in a group
-          stays where it is.
+          Puts each instance&apos;s tabs in a group named after it, coloured by environment: green for dev, yellow for test, red for
+          production and grey for an instance that is not listed below. A tab that is already in a group stays where it is.
         </p>
         <label className="switch">
           <input type="checkbox" checked={draft.tabGroups} onChange={(event) => edit({ ...draft, tabGroups: event.target.checked })} />
@@ -333,8 +330,8 @@ export function SettingsPage() {
       <section aria-labelledby="file-title">
         <h2 id="file-title">Team settings file</h2>
         <p>
-          Share these settings with your team: export them to {FILE_NAME}, or import a file a teammate sent you. An import
-          shows what will change and waits for you to apply it.
+          Share these settings with your team: export them to {FILE_NAME}, or import a file a teammate sent you. An import shows what will
+          change and waits for you to apply it.
         </p>
         <ImportSettings current={saved.settings} unsaved={unsaved} onApplied={(settings) => adopt(settings, '')} />
         <div className="buttons">
@@ -350,8 +347,8 @@ export function SettingsPage() {
           {resetting ? (
             <div className="preview" role="group" aria-label="Reset">
               <p>
-                <strong>Reset every setting to its default?</strong> Your instances and link commands are removed, and the
-                features, shortcuts and prefixes go back to how they came.
+                <strong>Reset every setting to its default?</strong> Your instances and link commands are removed, and the features,
+                shortcuts and prefixes go back to how they came.
               </p>
               <div className="buttons">
                 <button type="button" onClick={() => void reset()}>

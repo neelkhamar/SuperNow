@@ -18,11 +18,13 @@
     "dev": "node scripts/run.mjs wxt",
     "build": "node scripts/run.mjs wxt build",
     "zip": "node scripts/run.mjs wxt zip",
+    "format": "node scripts/run.mjs prettier --write .",
+    "format:check": "node scripts/run.mjs prettier --check .",
     "typecheck": "node scripts/run.mjs wxt prepare && node scripts/run.mjs typescript-7 --noEmit",
     "lint": "node scripts/run.mjs eslint . --max-warnings 0",
     "test": "node scripts/run.mjs vitest run",
     "test:e2e": "node scripts/run.mjs @playwright/test test",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e"
+    "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.2",
@@ -48,6 +50,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "happy-dom": "21.0.4",
+    "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-7": "npm:typescript@7.1.2",
     "typescript-eslint": "8.77.0",

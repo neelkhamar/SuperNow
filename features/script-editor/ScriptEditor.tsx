@@ -158,7 +158,10 @@ export function ScriptEditor({ box, env, library, createEditor, initialText }: P
     } catch (error) {
       setMessage({
         kind: 'error',
-        text: error instanceof NameTaken ? `A saved script is already called ${wanted}. Choose another name.` : 'The script could not be renamed.',
+        text:
+          error instanceof NameTaken
+            ? `A saved script is already called ${wanted}. Choose another name.`
+            : 'The script could not be renamed.',
       });
     }
   };
@@ -243,9 +246,7 @@ export function ScriptEditor({ box, env, library, createEditor, initialText }: P
         {message?.text}
       </p>
       <div className="editor" ref={place} />
-      <p className="note">
-        {draftNote && `${draftNote} `}SuperNow never runs the script: use the page&apos;s own button to run it.
-      </p>
+      <p className="note">{draftNote && `${draftNote} `}SuperNow never runs the script: use the page&apos;s own button to run it.</p>
     </section>
   );
 }

@@ -105,15 +105,20 @@ export function paletteCommands(env: Env, links: readonly LinkCommand[]): Palett
 }
 
 /** Commands found only by typing, with no button (PLAN.md section 2). */
-export const TYPED_COMMANDS: readonly PaletteCommand[] = [{ label: ACTIONS['command.codeSearch'].label, page: '', action: { id: 'command.codeSearch', input: '' } }];
+export const TYPED_COMMANDS: readonly PaletteCommand[] = [
+  { label: ACTIONS['command.codeSearch'].label, page: '', action: { id: 'command.codeSearch', input: '' } },
+];
 
 /** Commands for what the current page shows, such as a list (PLAN.md section 8.4). */
 export function pageCommands(page: PageContext): PaletteCommand[] {
-  if (page.kind === 'form') return [{ label: ACTIONS['record.xml'].label, page: `${page.table}.do`, action: { id: 'record.xml', input: page.sysId } }];
+  if (page.kind === 'form')
+    return [{ label: ACTIONS['record.xml'].label, page: `${page.table}.do`, action: { id: 'record.xml', input: page.sysId } }];
   if (page.kind !== 'list') return [];
   return [
     { label: ACTIONS['list.filter'].label, page: `${page.table}_list.do`, action: { id: 'list.filter', input: page.table } },
-    ...(page.query ? [{ label: ACTIONS['list.copyQuery'].label, page: page.query, action: { id: 'list.copyQuery' as const, input: page.query } }] : []),
+    ...(page.query
+      ? [{ label: ACTIONS['list.copyQuery'].label, page: page.query, action: { id: 'list.copyQuery' as const, input: page.query } }]
+      : []),
   ];
 }
 
@@ -202,17 +207,32 @@ function trigrams(text: string): Set<string> {
  */
 export function createSearch(data: SearchData): Search {
   const candidates: Candidate[] = [
-    ...data.shortcuts.map((shortcut) => ({ rank: 0, names: [shortcut.key, shortcut.label.toLowerCase()], result: shortcutResult(shortcut) })),
+    ...data.shortcuts.map((shortcut) => ({
+      rank: 0,
+      names: [shortcut.key, shortcut.label.toLowerCase()],
+      result: shortcutResult(shortcut),
+    })),
     ...data.commands.map((command) => ({
       rank: 1,
       names: [command.label.toLowerCase(), command.page.toLowerCase()].filter(Boolean),
       // A built-in command's id, or a link's label, which the settings keep unique.
-      result: { key: `command:${command.action.id}:${command.action.input}`, title: command.label, detail: command.page || 'Command', action: command.action },
+      result: {
+        key: `command:${command.action.id}:${command.action.input}`,
+        title: command.label,
+        detail: command.page || 'Command',
+        action: command.action,
+      },
     })),
     ...data.tables.map((table) => ({
       rank: 2,
       names: [table.label.toLowerCase(), table.name],
-      result: { key: `table:${table.name}`, title: table.label, detail: table.name, action: { id: 'table.open' as const, input: table.name }, table: table.name },
+      result: {
+        key: `table:${table.name}`,
+        title: table.label,
+        detail: table.name,
+        action: { id: 'table.open' as const, input: table.name },
+        table: table.name,
+      },
     })),
     ...data.pages.map((page, index) => ({
       rank: 3,
@@ -299,9 +319,7 @@ export function createSearch(data: SearchData): Search {
         .slice(0, FUZZY_POOL)
         .map((item) => item.candidate);
     }
-    return new Fuse(pool, FUSE_OPTIONS)
-      .search(query, { limit: MAX_RESULTS - shown.length })
-      .map(({ item }) => item.result);
+    return new Fuse(pool, FUSE_OPTIONS).search(query, { limit: MAX_RESULTS - shown.length }).map(({ item }) => item.result);
   };
 
   const all = (query: string): Result[] => {

@@ -66,7 +66,10 @@ test.describe('with broken saved settings', () => {
     await saveButton(options).click();
     await expect(options.getByText('Settings saved.', { exact: true })).toBeVisible();
     await expect(warning).toHaveCount(0);
-    expect(await storedSettings(worker)).toEqual({ ...defaultSettings(), features: { ...defaultSettings().features, recordNumber: false } });
+    expect(await storedSettings(worker)).toEqual({
+      ...defaultSettings(),
+      features: { ...defaultSettings().features, recordNumber: false },
+    });
   });
 });
 
@@ -93,7 +96,12 @@ test('Options follows settings saved in another tab, and keeps changes of its ow
 
 test('an import refuses a file too large to be a settings file', async ({ context, worker }) => {
   const options = await extensionPage(context, worker, 'options.html');
-  await chooseFile(options, () => options.getByRole('button', { name: 'Import settings file' }).click(), 'big.json', ' '.repeat(1024 * 1024 + 1));
+  await chooseFile(
+    options,
+    () => options.getByRole('button', { name: 'Import settings file' }).click(),
+    'big.json',
+    ' '.repeat(1024 * 1024 + 1),
+  );
   await expect(options.getByRole('alert')).toHaveText('big.json cannot be imported:The file is too large to be a settings file.');
   expect(await storedSettings(worker)).toBeUndefined();
 });

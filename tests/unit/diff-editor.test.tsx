@@ -57,7 +57,8 @@ async function render(options: { load?: LoadScript; copyText?: (text: string) =>
     act(() => button(name).click());
     await settle();
   };
-  const box = (side: Side) => place.querySelector<HTMLInputElement>(`[aria-label="${side === 'left' ? 'Left' : 'Right'} sys_id"]`) as HTMLInputElement;
+  const box = (side: Side) =>
+    place.querySelector<HTMLInputElement>(`[aria-label="${side === 'left' ? 'Left' : 'Right'} sys_id"]`) as HTMLInputElement;
   const enter = async (side: Side, text: string) => {
     const input = box(side);
     act(() => {

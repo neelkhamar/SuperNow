@@ -5,7 +5,8 @@ import type { MockInstance } from '../mock/instance';
 import { IDS, ORIGIN } from '../mock/instance';
 import { setup } from './helpers';
 
-const ok = (body: unknown = { result: [] }) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+const ok = (body: unknown = { result: [] }) =>
+  new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
 const status = (code: number) => new Response('{}', { status: code });
 const login = () => new Response('<!DOCTYPE html><html>Log in</html>', { status: 200, headers: { 'content-type': 'text/html' } });
 const listOptions = { fields: ['name'], limit: 1 };
@@ -69,7 +70,16 @@ describe('requests', () => {
       'POST /api/now/graphql',
       'POST /api/now/v1/batch',
     ]);
-    expect(Object.keys(client).sort()).toEqual(['batchGet', 'get', 'getJson', 'getText', 'graphql', 'list', 'prepare', 'setSessionTimeout']);
+    expect(Object.keys(client).sort()).toEqual([
+      'batchGet',
+      'get',
+      'getJson',
+      'getText',
+      'graphql',
+      'list',
+      'prepare',
+      'setSessionTimeout',
+    ]);
   });
 });
 
@@ -91,7 +101,9 @@ describe('the one write: setSessionTimeout', () => {
   it('creates the property when it does not exist', async () => {
     const { client, instance } = setup({ timeoutMinutes: null });
     expect(await client.setSessionTimeout(1440)).toEqual({ previous: null });
-    expect(sent(instance)[1]).toBe('POST /api/now/table/sys_properties {"name":"glide.ui.session_timeout","type":"integer","value":"1440"}');
+    expect(sent(instance)[1]).toBe(
+      'POST /api/now/table/sys_properties {"name":"glide.ui.session_timeout","type":"integer","value":"1440"}',
+    );
     expect(instance.options.timeoutMinutes).toBe('1440');
   });
 
@@ -161,20 +173,30 @@ describe('failures', () => {
 
   it('separates a refused request, a lost connection and a slow answer', async () => {
     const { client } = setup();
-    await expect(client.list('no_such_table', listOptions)).rejects.toMatchObject({ name: 'RequestError', status: 400, detail: 'Invalid table no_such_table' });
+    await expect(client.list('no_such_table', listOptions)).rejects.toMatchObject({
+      name: 'RequestError',
+      status: 400,
+      detail: 'Invalid table no_such_table',
+    });
     const offline = clientWith(() => Promise.reject(new TypeError('Failed to fetch'))).client;
     await expect(offline.list('task', listOptions)).rejects.toBeInstanceOf(NetworkError);
-    const slow = clientWith((_url, init) => new Promise((_resolve, reject) => {
-      init?.signal?.addEventListener('abort', () => reject(new DOMException('', 'AbortError')));
-    })).client;
+    const slow = clientWith(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new DOMException('', 'AbortError')));
+        }),
+    ).client;
     await expect(slow.list('task', { ...listOptions, timeout: 10 })).rejects.toBeInstanceOf(TimeoutError);
   });
 
   it('cancels a running request and one that is still waiting', async () => {
     const stop = new AbortController();
-    const fetchMock = vi.fn<typeof fetch>((_url, init) => new Promise((_resolve, reject) => {
-      init?.signal?.addEventListener('abort', () => reject(new DOMException('', 'AbortError')));
-    }));
+    const fetchMock = vi.fn<typeof fetch>(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new DOMException('', 'AbortError')));
+        }),
+    );
     const { client } = clientWith(fetchMock);
     const calls = [1, 2, 3].map(() => client.list('task', { ...listOptions, signal: stop.signal }).catch((error: unknown) => error));
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));

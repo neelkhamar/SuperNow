@@ -16,9 +16,7 @@
     { "key": "si", "label": "Script Includes", "table": "sys_script_include", "searchFields": ["name"] },
     { "key": "br", "label": "Business Rules", "table": "sys_script", "searchFields": ["name"] }
   ],
-  "numberPrefixes": [
-    { "prefix": "KB", "table": "kb_knowledge" }
-  ],
+  "numberPrefixes": [{ "prefix": "KB", "table": "kb_knowledge" }],
   "linkCommands": [
     { "label": "My open incidents", "path": "/incident_list.do?sysparm_query=active=true^assigned_to=javascript:gs.getUserID()" }
   ]

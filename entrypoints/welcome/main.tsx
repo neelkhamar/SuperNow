@@ -19,10 +19,7 @@ function Welcome() {
         <li>
           <section aria-labelledby="step-import">
             <h2 id="step-import">1. Import your team&apos;s settings</h2>
-            <p>
-              If your team gave you {FILE_NAME}, import it here. If not, go on to step 2. You can import it later on the
-              Options page.
-            </p>
+            <p>If your team gave you {FILE_NAME}, import it here. If not, go on to step 2. You can import it later on the Options page.</p>
             {saved && <ImportSettings current={saved.settings} />}
           </section>
         </li>

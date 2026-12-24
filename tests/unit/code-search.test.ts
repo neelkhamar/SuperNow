@@ -14,23 +14,57 @@ describe('reading the code search API', () => {
         {
           recordType: 'sys_script_include',
           tableLabel: 'Script Include',
-          hits: [{ className: 'sys_script_include', name: 'MockUtils', sysId: IDS.scriptInclude, matches: [{ field: 'script', fieldLabel: 'Script', lineMatches: [{ line: 4, context: '    var gr = new GlideRecord(table);' }] }] }],
+          hits: [
+            {
+              className: 'sys_script_include',
+              name: 'MockUtils',
+              sysId: IDS.scriptInclude,
+              matches: [
+                { field: 'script', fieldLabel: 'Script', lineMatches: [{ line: 4, context: '    var gr = new GlideRecord(table);' }] },
+              ],
+            },
+          ],
         },
       ],
     };
     expect(readApiAnswer(answer)).toEqual([
-      { table: 'sys_script_include', tableLabel: 'Script Include', sysId: IDS.scriptInclude, name: 'MockUtils', fields: [{ field: 'script', label: 'Script', lines: GLIDE_LINES }] },
+      {
+        table: 'sys_script_include',
+        tableLabel: 'Script Include',
+        sysId: IDS.scriptInclude,
+        name: 'MockUtils',
+        fields: [{ field: 'script', label: 'Script', lines: GLIDE_LINES }],
+      },
     ]);
   });
 
   it('uses the record type and field name when there are no labels', () => {
-    const answer = { result: [{ recordType: 'sys_script', hits: [{ name: 'Rule', sysId: IDS.incident, matches: [{ field: 'condition', lineMatches: [] }] }] }] };
-    expect(readApiAnswer(answer)).toEqual([{ table: 'sys_script', tableLabel: 'sys_script', sysId: IDS.incident, name: 'Rule', fields: [{ field: 'condition', label: 'condition', lines: [] }] }]);
+    const answer = {
+      result: [
+        { recordType: 'sys_script', hits: [{ name: 'Rule', sysId: IDS.incident, matches: [{ field: 'condition', lineMatches: [] }] }] },
+      ],
+    };
+    expect(readApiAnswer(answer)).toEqual([
+      {
+        table: 'sys_script',
+        tableLabel: 'sys_script',
+        sysId: IDS.incident,
+        name: 'Rule',
+        fields: [{ field: 'condition', label: 'condition', lines: [] }],
+      },
+    ]);
   });
 
   it('leaves out a record whose sys_id or table could not make an address', () => {
     const hit = (sysId: string, className: string) => ({ className, name: 'x', sysId, matches: [] });
-    const answer = { result: [{ recordType: 'sys_script', hits: [hit('javascript:alert(1)', 'sys_script'), hit(IDS.incident, '../evil'), hit(IDS.incident, 'sys_script')] }] };
+    const answer = {
+      result: [
+        {
+          recordType: 'sys_script',
+          hits: [hit('javascript:alert(1)', 'sys_script'), hit(IDS.incident, '../evil'), hit(IDS.incident, 'sys_script')],
+        },
+      ],
+    };
     expect(readApiAnswer(answer)?.map((item) => item.table)).toEqual(['sys_script']);
   });
 
@@ -42,7 +76,10 @@ describe('reading the code search API', () => {
 
   it('keeps at most 20 lines of a field and 300 characters of a line', () => {
     const lineMatches = Array.from({ length: 30 }, (_, index) => ({ line: index + 1, context: 'x'.repeat(400) }));
-    const [hit] = readApiAnswer({ result: [{ recordType: 'sys_script', hits: [{ name: 'a', sysId: IDS.incident, matches: [{ field: 'script', lineMatches }] }] }] }) ?? [];
+    const [hit] =
+      readApiAnswer({
+        result: [{ recordType: 'sys_script', hits: [{ name: 'a', sysId: IDS.incident, matches: [{ field: 'script', lineMatches }] }] }],
+      }) ?? [];
     const lines = hit?.fields[0]?.lines ?? [];
     expect(lines).toHaveLength(20);
     expect(lines[0]?.text).toBe(`${'x'.repeat(300)}…`);
@@ -89,27 +126,66 @@ describe('searchCode', () => {
       more: false,
       skipped: [],
       hits: [
-        { table: 'sys_script_include', tableLabel: 'Script Include', sysId: IDS.scriptInclude, name: 'MockUtils', fields: [{ field: 'script', label: 'Script', lines: GLIDE_LINES }] },
-        { table: 'sys_script', tableLabel: 'Business Rule', sysId: '13'.repeat(16), name: 'Mock close rule', fields: [{ field: 'script', label: 'Script', lines: [{ line: 2, text: "var gr = new GlideRecord('task');" }] }] },
+        {
+          table: 'sys_script_include',
+          tableLabel: 'Script Include',
+          sysId: IDS.scriptInclude,
+          name: 'MockUtils',
+          fields: [{ field: 'script', label: 'Script', lines: GLIDE_LINES }],
+        },
+        {
+          table: 'sys_script',
+          tableLabel: 'Business Rule',
+          sysId: '13'.repeat(16),
+          name: 'Mock close rule',
+          fields: [{ field: 'script', label: 'Script', lines: [{ line: 2, text: "var gr = new GlideRecord('task');" }] }],
+        },
       ],
     });
     const tables = instance.api('/api/now/table').map((request) => new URL(request.url));
-    expect(tables.map((url) => url.pathname.split('/').at(-1))).toEqual(['sys_script_include', 'sys_script', 'sys_script_client', 'sys_ui_action', 'sys_script_fix']);
-    expect(tables.every((url) => url.searchParams.get('sysparm_query') === 'scriptLIKEglideRECORD' && url.searchParams.get('sysparm_limit') === String(CODE_LIMIT + 1))).toBe(true);
+    expect(tables.map((url) => url.pathname.split('/').at(-1))).toEqual([
+      'sys_script_include',
+      'sys_script',
+      'sys_script_client',
+      'sys_ui_action',
+      'sys_script_fix',
+    ]);
+    expect(
+      tables.every(
+        (url) =>
+          url.searchParams.get('sysparm_query') === 'scriptLIKEglideRECORD' &&
+          url.searchParams.get('sysparm_limit') === String(CODE_LIMIT + 1),
+      ),
+    ).toBe(true);
   });
 
   it('searches the tables when the API answers in a shape it does not know', async () => {
     const instance = new MockInstance(mockOptions());
     const fetch: typeof instance.fetch = (input, init) =>
-      (typeof input === 'string' ? input : input instanceof URL ? input.href : input.url).includes(API_PATH) ? Promise.resolve(new Response(JSON.stringify({ result: { matches: 3 } }), { headers: { 'content-type': 'application/json' } })) : instance.fetch(input, init);
+      (typeof input === 'string' ? input : input instanceof URL ? input.href : input.url).includes(API_PATH)
+        ? Promise.resolve(new Response(JSON.stringify({ result: { matches: 3 } }), { headers: { 'content-type': 'application/json' } }))
+        : instance.fetch(input, init);
     const client = createClient({ origin: ORIGIN, readToken: () => Promise.resolve(TOKEN), fetch, sleep: () => Promise.resolve() });
     const results = await searchCode(client, 'onLoad');
     expect(results.source).toBe('tables');
-    expect(results.hits.map((hit) => [hit.tableLabel, hit.name, hit.fields[0]?.lines])).toEqual([['Client Script', 'Mock onLoad', [{ line: 1, text: 'function onLoad() {' }]]]);
+    expect(results.hits.map((hit) => [hit.tableLabel, hit.name, hit.fields[0]?.lines])).toEqual([
+      ['Client Script', 'Mock onLoad', [{ line: 1, text: 'function onLoad() {' }]],
+    ]);
   });
 
   it('names the tables that could not be read, and says when there were more records', async () => {
-    const { client } = setup({ codeSearch: false, forbidden: ['sys_script_client', 'sys_ui_action'], rowsOf: { ...defaultRowsOf(), sys_script_fix: Array.from({ length: CODE_LIMIT + 1 }, (_, index) => ({ sys_id: index.toString(16).padStart(32, '0'), name: `Fix ${index}`, script: 'gs.info(1);' })) } });
+    const { client } = setup({
+      codeSearch: false,
+      forbidden: ['sys_script_client', 'sys_ui_action'],
+      rowsOf: {
+        ...defaultRowsOf(),
+        sys_script_fix: Array.from({ length: CODE_LIMIT + 1 }, (_, index) => ({
+          sys_id: index.toString(16).padStart(32, '0'),
+          name: `Fix ${index}`,
+          script: 'gs.info(1);',
+        })),
+      },
+    });
     const results = await searchCode(client, 'gs.info');
     expect(results.skipped).toEqual(['Client Script', 'UI Action']);
     expect(results.more).toBe(true);

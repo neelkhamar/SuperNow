@@ -24,39 +24,39 @@ It uses the ServiceNow login you already have, so there is no extra account, pas
 
 ### Find and open things
 
-| Feature | How to use it |
-| --- | --- |
-| **Command palette** | Press **Ctrl+Shift+Space** on Windows or **Option+Space** on a Mac, on any ServiceNow page. Press Esc to close it. |
+| Feature                   | How to use it                                                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Command palette**       | Press **Ctrl+Shift+Space** on Windows or **Option+Space** on a Mac, on any ServiceNow page. Press Esc to close it.                                           |
 | **Table and page search** | Type part of a name, such as `incident` or `sys_properties`, then press Enter. The icons on a table row open its definition, form builder and configuration. |
-| **Open by sys_id** | Paste a sys_id and press Enter. SuperNow finds the record in any table you can read. |
-| **Open by record number** | Type a number such as `INC0010001` and press Enter. **Copy link** copies a formatted link to the record. |
-| **Table shortcuts** | Type a key such as `si` and press Tab, then type to search that table. Typing `si: ajax` and pressing Enter does the same in one go. |
-| **Instance switcher** | In Chrome's address bar type `hh`, a space, then an instance name: `hh dev1`. Add a table to open its list: `hh dev1 incident`. |
-| **Tab groups** | Turn on **Group tabs by instance** in Options. Each instance's tabs go in a named group: green for dev, yellow for test, red for production. |
+| **Open by sys_id**        | Paste a sys_id and press Enter. SuperNow finds the record in any table you can read.                                                                         |
+| **Open by record number** | Type a number such as `INC0010001` and press Enter. **Copy link** copies a formatted link to the record.                                                     |
+| **Table shortcuts**       | Type a key such as `si` and press Tab, then type to search that table. Typing `si: ajax` and pressing Enter does the same in one go.                         |
+| **Instance switcher**     | In Chrome's address bar type `hh`, a space, then an instance name: `hh dev1`. Add a table to open its list: `hh dev1 incident`.                              |
+| **Tab groups**            | Turn on **Group tabs by instance** in Options. Each instance's tabs go in a named group: green for dev, yellow for test, red for production.                 |
 
 These table shortcuts are included. You can change them or add your own in Options.
 
-| Key | Searches | Key | Searches |
-| --- | --- | --- | --- |
-| `sp` | System Properties | `br` | Business Rules |
-| `si` | Script Includes | `p` | Plugins |
+| Key   | Searches                  | Key   | Searches         |
+| ----- | ------------------------- | ----- | ---------------- |
+| `sp`  | System Properties         | `br`  | Business Rules   |
+| `si`  | Script Includes           | `p`   | Plugins          |
 | `csi` | UX Client Script Includes | `uib` | UI Builder Pages |
-| `fs` | Fix Scripts | `db` | Data Brokers |
+| `fs`  | Fix Scripts               | `db`  | Data Brokers     |
 
 ### Work with lists and records
 
-| Feature | How to use it |
-| --- | --- |
+| Feature                  | How to use it                                                                                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Encoded query filter** | On a list, open the palette and choose **Filter this list**. Edit or paste an encoded query, then press Enter. **Copy current query** copies the list's query. |
-| **XML viewer** | On a record form, open the palette and choose **View XML**. Search it, copy it, or click any 32-character id to open that record. |
+| **XML viewer**           | On a record form, open the palette and choose **View XML**. Search it, copy it, or click any 32-character id to open that record.                              |
 
 ### Work with code
 
-| Feature | How to use it |
-| --- | --- |
+| Feature                      | How to use it                                                                                                                                                                                                  |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Background script editor** | Choose **Background scripts** in the palette. You get a code editor with line numbers, named scripts, and a draft that survives a reload. SuperNow never runs a script: you press ServiceNow's own Run button. |
-| **Code search** | Type `code search` in the palette and press Enter. On the page that opens, type the text to find and press Enter. |
-| **Diff editor** | Choose **Diff editor** in the palette. Paste a script into each pane, or type a record's sys_id above a pane and press Enter. Nothing is saved. |
+| **Code search**              | Type `code search` in the palette and press Enter. On the page that opens, type the text to find and press Enter.                                                                                              |
+| **Diff editor**              | Choose **Diff editor** in the palette. Paste a script into each pane, or type a record's sys_id above a pane and press Enter. Nothing is saved.                                                                |
 
 ### Quick commands
 
@@ -134,31 +134,31 @@ Keep the folder's name and place the same. Chrome ties your settings and saved s
 
 ## Keyboard shortcuts
 
-| Action | Windows | Mac |
-| --- | --- | --- |
-| Open or close the palette | Ctrl+Shift+Space | Option+Space |
-| Move through the results | Up, Down | Up, Down |
-| Open in a new tab | Enter | Return |
-| Open in the current tab | Ctrl+Enter | Cmd+Return |
-| Search inside a table | Shortcut key, then Tab | Shortcut key, then Tab |
-| Leave a table search | Backspace in the empty box | Delete in the empty box |
-| Search in the XML viewer | Ctrl+F | Cmd+F |
-| Close the palette or XML viewer | Esc | Esc |
+| Action                          | Windows                    | Mac                     |
+| ------------------------------- | -------------------------- | ----------------------- |
+| Open or close the palette       | Ctrl+Shift+Space           | Option+Space            |
+| Move through the results        | Up, Down                   | Up, Down                |
+| Open in a new tab               | Enter                      | Return                  |
+| Open in the current tab         | Ctrl+Enter                 | Cmd+Return              |
+| Search inside a table           | Shortcut key, then Tab     | Shortcut key, then Tab  |
+| Leave a table search            | Backspace in the empty box | Delete in the empty box |
+| Search in the XML viewer        | Ctrl+F                     | Cmd+F                   |
+| Close the palette or XML viewer | Esc                        | Esc                     |
 
 To change the palette shortcut, open `chrome://extensions/shortcuts`.
 
 ## Troubleshooting
 
-| Problem | What to do |
-| --- | --- |
-| "Manifest file is missing or unreadable" | You selected the wrong folder. Select the one with `manifest.json` directly inside it. |
-| **Load unpacked** is not shown | Turn on **Developer mode** on `chrome://extensions`. |
-| **Developer mode** cannot be turned on | Your organization manages this browser. Ask your IT team to allow it. |
-| The shortcut does nothing | Reload the ServiceNow tab. Then open `chrome://extensions/shortcuts` and check that SuperNow has keys. On a Mac, another app may already use Option+Space. |
-| "!" appears on the SuperNow icon | The page is not a ServiceNow page. SuperNow works on addresses that end in `service-now.com`. |
-| "Your ServiceNow session has expired" | Log in to ServiceNow again, then retry. |
-| A table shortcut is missing | Your role may not be able to read that table. **Run check** in Options says why. |
-| SuperNow disappeared from Chrome | Its folder was moved, renamed or deleted. Put it back, or choose **Load unpacked** again. |
+| Problem                                  | What to do                                                                                                                                                 |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "Manifest file is missing or unreadable" | You selected the wrong folder. Select the one with `manifest.json` directly inside it.                                                                     |
+| **Load unpacked** is not shown           | Turn on **Developer mode** on `chrome://extensions`.                                                                                                       |
+| **Developer mode** cannot be turned on   | Your organization manages this browser. Ask your IT team to allow it.                                                                                      |
+| The shortcut does nothing                | Reload the ServiceNow tab. Then open `chrome://extensions/shortcuts` and check that SuperNow has keys. On a Mac, another app may already use Option+Space. |
+| "!" appears on the SuperNow icon         | The page is not a ServiceNow page. SuperNow works on addresses that end in `service-now.com`.                                                              |
+| "Your ServiceNow session has expired"    | Log in to ServiceNow again, then retry.                                                                                                                    |
+| A table shortcut is missing              | Your role may not be able to read that table. **Run check** in Options says why.                                                                           |
+| SuperNow disappeared from Chrome         | Its folder was moved, renamed or deleted. Put it back, or choose **Load unpacked** again.                                                                  |
 
 If something still fails, choose **Run check**, then **Copy results** in Options, and send the results to the person who shares SuperNow with your team. They contain no session token, record data, user names or instance address.
 
@@ -169,12 +169,12 @@ If something still fails, choose **Run check**, then **Copy results** in Options
 - Settings, table and menu names, check results, saved scripts and drafts stay in your Chrome profile. They are not encrypted, so never put a password in a script.
 - It changes one thing on an instance through its own requests: the session timeout, and only after you confirm. **Clear cache** opens ServiceNow's own page, also after you confirm.
 
-| Chrome permission | Why SuperNow needs it |
-| --- | --- |
-| Access to `*.service-now.com` | To show the palette and tools, and to read data with your login |
-| `storage` | To keep your settings, lists and saved scripts in this browser |
-| `scripting` | To read the page's session token and to start SuperNow in tabs that were already open |
-| `tabGroups` | To group tabs by instance, when you turn that on |
+| Chrome permission             | Why SuperNow needs it                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| Access to `*.service-now.com` | To show the palette and tools, and to read data with your login                       |
+| `storage`                     | To keep your settings, lists and saved scripts in this browser                        |
+| `scripting`                   | To read the page's session token and to start SuperNow in tabs that were already open |
+| `tabGroups`                   | To group tabs by instance, when you turn that on                                      |
 
 ## For developers
 
@@ -183,7 +183,8 @@ You need Node.js 22 or newer.
 ```sh
 npm install
 npx playwright install chromium   # once, for the browser tests
-npm run check                     # type check, lint, tests and build
+npm run format                    # format every file with Prettier
+npm run check                     # format check, type check, lint, tests and build
 npm run zip                       # the zip file to install
 ```
 

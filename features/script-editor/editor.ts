@@ -37,7 +37,8 @@ export const createScriptEditor: CreateScriptEditor = ({ parent, text, label, on
   return {
     text: () => view.state.doc.toString(),
     // Its own step in Undo, even right after typing.
-    setText: (next) => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next }, annotations: isolateHistory.of('full') }),
+    setText: (next) =>
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next }, annotations: isolateHistory.of('full') }),
     focus: () => view.focus(),
     destroy: () => view.destroy(),
   };

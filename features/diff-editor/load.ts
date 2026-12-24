@@ -25,7 +25,12 @@ export interface LoadDeps {
  * Finds the record of a sys_id in any table, then reads its `script` field
  * (PLAN.md section 8.7). A table without the field leaves it out of the answer.
  */
-export async function loadScript({ client, search }: LoadDeps, sysId: string, signal: AbortSignal, onFullSearch?: () => void): Promise<LoadedScript> {
+export async function loadScript(
+  { client, search }: LoadDeps,
+  sysId: string,
+  signal: AbortSignal,
+  onFullSearch?: () => void,
+): Promise<LoadedScript> {
   const found = await search(sysId, { signal, onFullSearch });
   if (!found) throw new RecordNotFound();
   const row = await client.get(found.table, sysId, ['sys_id', 'name', 'script'], { signal });

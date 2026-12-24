@@ -81,22 +81,24 @@ export function readApiAnswer(json: unknown): CodeHit[] | null {
   const parsed = apiAnswer.safeParse(json);
   if (!parsed.success) return null;
   return parsed.data.result.flatMap((group) =>
-    group.hits.flatMap((hit) => {
-      const table = hit.className ?? group.recordType;
-      const sysId = parseSysId(hit.sysId);
-      // The page builds the record's address from these, so both must be valid.
-      return sysId && isTableName(table) ? [{ table, sysId, hit, group }] : [];
-    }).map(({ table, sysId, hit, group }) => ({
-      table,
-      tableLabel: group.tableLabel ?? group.recordType,
-      sysId,
-      name: hit.name,
-      fields: hit.matches.map((match) => ({
-        field: match.field,
-        label: match.fieldLabel ?? match.field,
-        lines: match.lineMatches.slice(0, MAX_LINES).map((line) => ({ line: line.line, text: shorten(line.context.trim()) })),
+    group.hits
+      .flatMap((hit) => {
+        const table = hit.className ?? group.recordType;
+        const sysId = parseSysId(hit.sysId);
+        // The page builds the record's address from these, so both must be valid.
+        return sysId && isTableName(table) ? [{ table, sysId, hit, group }] : [];
+      })
+      .map(({ table, sysId, hit, group }) => ({
+        table,
+        tableLabel: group.tableLabel ?? group.recordType,
+        sysId,
+        name: hit.name,
+        fields: hit.matches.map((match) => ({
+          field: match.field,
+          label: match.fieldLabel ?? match.field,
+          lines: match.lineMatches.slice(0, MAX_LINES).map((line) => ({ line: line.line, text: shorten(line.context.trim()) })),
+        })),
       })),
-    })),
   );
 }
 
@@ -132,7 +134,12 @@ export async function searchCode(client: SnClient, term: string, options: CallOp
   const found = await Promise.all(
     CODE_TABLES.map(async ({ table, label }) => {
       try {
-        const rows = await client.list(table, { ...options, query: `scriptLIKE${text}`, fields: ['sys_id', 'name', 'script'], limit: CODE_LIMIT + 1 });
+        const rows = await client.list(table, {
+          ...options,
+          query: `scriptLIKE${text}`,
+          fields: ['sys_id', 'name', 'script'],
+          limit: CODE_LIMIT + 1,
+        });
         return { table, label, rows, failed: false };
       } catch (error) {
         if (error instanceof SessionExpired || !isUnavailable(error)) throw error;
@@ -148,7 +155,15 @@ export async function searchCode(client: SnClient, term: string, options: CallOp
       rows.slice(0, CODE_LIMIT).flatMap((row) => {
         const sysId = parseSysId(row.sys_id ?? '');
         if (!sysId) return [];
-        return [{ table, tableLabel: label, sysId, name: row.name || sysId, fields: [{ field: 'script', label: 'Script', lines: matchingLines(row.script ?? '', text) }] }];
+        return [
+          {
+            table,
+            tableLabel: label,
+            sysId,
+            name: row.name || sysId,
+            fields: [{ field: 'script', label: 'Script', lines: matchingLines(row.script ?? '', text) }],
+          },
+        ];
       }),
     ),
   };

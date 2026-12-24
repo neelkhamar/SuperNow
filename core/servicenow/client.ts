@@ -1,14 +1,4 @@
-import {
-  InstanceError,
-  NetworkError,
-  NoAccess,
-  NotSaved,
-  RequestError,
-  SessionExpired,
-  TimeoutError,
-  abortError,
-  isAbort,
-} from './errors';
+import { InstanceError, NetworkError, NoAccess, NotSaved, RequestError, SessionExpired, TimeoutError, abortError, isAbort } from './errors';
 import { createLimiter } from './limiter';
 import { isTableName, parseSysId } from './sysid';
 import { ONE_DAY, SESSION_TIMEOUT, minutesOf } from './timeout';
@@ -270,11 +260,18 @@ export function createClient(deps: ClientDeps): SnClient {
 
     async setSessionTimeout(minutes, options = {}) {
       if (minutes !== ONE_DAY) throw new Error('Only 1440 minutes may be set');
-      const read = () => list('sys_properties', { ...options, query: equalsQuery('name', SESSION_TIMEOUT), fields: ['sys_id', 'value'], limit: 1 });
+      const read = () =>
+        list('sys_properties', { ...options, query: equalsQuery('name', SESSION_TIMEOUT), fields: ['sys_id', 'value'], limit: 1 });
       const [current] = await read();
       const id = parseSysId(current?.sys_id ?? '');
       if (id) {
-        await send({ path: `/api/now/table/sys_properties/${id}?sysparm_fields=sys_id`, write: 'PATCH', body: { value: String(ONE_DAY) }, expect: 'json', ...options });
+        await send({
+          path: `/api/now/table/sys_properties/${id}?sysparm_fields=sys_id`,
+          write: 'PATCH',
+          body: { value: String(ONE_DAY) },
+          expect: 'json',
+          ...options,
+        });
       } else {
         const body = { name: SESSION_TIMEOUT, type: 'integer', value: String(ONE_DAY) };
         await send({ path: '/api/now/table/sys_properties?sysparm_fields=sys_id', write: 'POST', body, expect: 'json', ...options });

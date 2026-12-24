@@ -53,9 +53,7 @@ export async function answerMessage<T extends Message['type']>(
 }
 
 /** Unwraps an answer, or throws. */
-export async function readAnswer<T extends Message['type']>(
-  sent: Promise<unknown>,
-): Promise<Answers[T]> {
+export async function readAnswer<T extends Message['type']>(sent: Promise<unknown>): Promise<Answers[T]> {
   const answer = (await sent) as Answer<Answers[T]> | undefined;
   if (!answer) throw new MessageFailed('No answer');
   if (!answer.ok) throw new MessageFailed(answer.error);

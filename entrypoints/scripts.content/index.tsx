@@ -39,7 +39,13 @@ export default defineContentScript({
       onMount(container) {
         const root = createRoot(container);
         root.render(
-          <ScriptEditor box={box} env={envFor(saved.settings, host)} library={library} createEditor={createScriptEditor} initialText={initialText} />,
+          <ScriptEditor
+            box={box}
+            env={envFor(saved.settings, host)}
+            library={library}
+            createEditor={createScriptEditor}
+            initialText={initialText}
+          />,
         );
         return root;
       },

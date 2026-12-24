@@ -170,7 +170,13 @@ export function RunCheck() {
       {instance && instances && instances.length > 1 && !progress && (
         <label>
           Instance
-          <select value={instance.host} onChange={(event) => { setChosenHost(event.target.value); setCopied(''); }}>
+          <select
+            value={instance.host}
+            onChange={(event) => {
+              setChosenHost(event.target.value);
+              setCopied('');
+            }}
+          >
             {instances.map((item) => (
               <option key={item.host}>{item.host}</option>
             ))}
@@ -198,8 +204,8 @@ export function RunCheck() {
       {instance && report && (
         <>
           <p className="mute">
-            {report.ranAt}. {report.pageType} page. The copied text leaves out the instance address, the session token,
-            record data and user names.
+            {report.ranAt}. {report.pageType} page. The copied text leaves out the instance address, the session token, record data and user
+            names.
           </p>
           <ul className="lines" aria-label="Results">
             {report.lines.map((line) => (

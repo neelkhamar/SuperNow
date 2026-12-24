@@ -9,7 +9,11 @@ const signal = () => new AbortController().signal;
 describe('loadScript', () => {
   it("finds the record's table by its sys_id, then reads its script field", async () => {
     const { client, search, instance } = setup();
-    expect(await loadScript({ client, search }, IDS.scriptInclude, signal())).toEqual({ table: 'sys_script_include', name: 'MockUtils', script: MOCK_UTILS_SCRIPT });
+    expect(await loadScript({ client, search }, IDS.scriptInclude, signal())).toEqual({
+      table: 'sys_script_include',
+      name: 'MockUtils',
+      script: MOCK_UTILS_SCRIPT,
+    });
     const read = instance.api('/api/now/table/sys_script_include').map((request) => new URL(request.url).searchParams);
     expect(read.at(-1)?.get('sysparm_fields')).toBe('sys_id,name,script');
   });

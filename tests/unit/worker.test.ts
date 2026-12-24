@@ -210,9 +210,13 @@ describe('xml.editor', () => {
     expect(api.scripting.executeScript).toHaveBeenCalledExactlyOnceWith({ target: { tabId: 7, frameIds: [0] }, files: ['/xml-editor.js'] });
   });
 
-  it('refuses a frame, a web page and the extension\'s own pages', async () => {
+  it("refuses a frame, a web page and the extension's own pages", async () => {
     const { api, send } = setup();
-    for (const sender of [{ ...page, frameId: 3 }, { ...page, url: 'https://example.com/', tab: { ...tab, url: 'https://example.com/' } }, options]) {
+    for (const sender of [
+      { ...page, frameId: 3 },
+      { ...page, url: 'https://example.com/', tab: { ...tab, url: 'https://example.com/' } },
+      options,
+    ]) {
       expect(await send({ type: 'xml.editor' }, sender)).toEqual({ ok: false, error: 'Not allowed' });
     }
     expect(api.scripting.executeScript).not.toHaveBeenCalled();
@@ -223,10 +227,16 @@ describe('codeSearch.open', () => {
   it('opens the code search page next to the tab, naming the tab', async () => {
     const { api, send } = setup();
     expect(await send({ type: 'codeSearch.open' })).toEqual({ ok: true, data: null });
-    expect(api.tabs.create).toHaveBeenCalledExactlyOnceWith({ url: `${EXTENSION}/code-search.html?tab=7`, index: 4, windowId: 2, openerTabId: 7, active: true });
+    expect(api.tabs.create).toHaveBeenCalledExactlyOnceWith({
+      url: `${EXTENSION}/code-search.html?tab=7`,
+      index: 4,
+      windowId: 2,
+      openerTabId: 7,
+      active: true,
+    });
   });
 
-  it('refuses a frame, a web page and the extension\'s own pages', async () => {
+  it("refuses a frame, a web page and the extension's own pages", async () => {
     const { api, send } = setup();
     for (const sender of [{ ...page, frameId: 4 }, { ...page, url: 'https://example.com/' }, options]) {
       expect(await send({ type: 'codeSearch.open' }, sender)).toEqual({ ok: false, error: 'Not allowed' });
@@ -249,7 +259,8 @@ describe('code.search', () => {
   it('refuses a web page, a tab that is not an instance, and an empty or long term', async () => {
     const { api, send } = setup();
     expect(await send(message, page)).toEqual({ ok: false, error: 'Not allowed' });
-    for (const term of ['', 'x'.repeat(201)]) expect((await send({ ...message, term }, options)) as { ok: boolean }).toMatchObject({ ok: false });
+    for (const term of ['', 'x'.repeat(201)])
+      expect((await send({ ...message, term }, options)) as { ok: boolean }).toMatchObject({ ok: false });
     api.tabs.get.mockResolvedValue({ ...tab, url: 'https://example.com/' });
     expect(await send(message, options)).toEqual({ ok: false, error: 'Open this instance in a tab first' });
     api.tabs.get.mockRejectedValue(new Error('No tab with id: 7.'));

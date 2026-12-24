@@ -160,11 +160,35 @@ export function defaultRowsOf(): Record<string, Array<Record<string, string>>> {
   return {
     sys_script_include: [
       { sys_id: IDS.scriptInclude, sys_class_name: 'sys_script_include', name: 'MockUtils', script: MOCK_UTILS_SCRIPT },
-      { sys_id: '11'.repeat(16), sys_class_name: 'sys_script_include', name: 'MockAjaxHelper', script: 'var MockAjaxHelper = Class.create();' },
-      { sys_id: '12'.repeat(16), sys_class_name: 'sys_script_include', name: 'DateMockUtils', script: 'var DateMockUtils = Class.create();' },
+      {
+        sys_id: '11'.repeat(16),
+        sys_class_name: 'sys_script_include',
+        name: 'MockAjaxHelper',
+        script: 'var MockAjaxHelper = Class.create();',
+      },
+      {
+        sys_id: '12'.repeat(16),
+        sys_class_name: 'sys_script_include',
+        name: 'DateMockUtils',
+        script: 'var DateMockUtils = Class.create();',
+      },
     ],
-    sys_script: [{ sys_id: '13'.repeat(16), sys_class_name: 'sys_script', name: 'Mock close rule', script: "(function () {\n  var gr = new GlideRecord('task');\n})();" }],
-    sys_script_client: [{ sys_id: '14'.repeat(16), sys_class_name: 'sys_script_client', name: 'Mock onLoad', script: 'function onLoad() {\n  g_form.setValue("state", 2);\n}' }],
+    sys_script: [
+      {
+        sys_id: '13'.repeat(16),
+        sys_class_name: 'sys_script',
+        name: 'Mock close rule',
+        script: "(function () {\n  var gr = new GlideRecord('task');\n})();",
+      },
+    ],
+    sys_script_client: [
+      {
+        sys_id: '14'.repeat(16),
+        sys_class_name: 'sys_script_client',
+        name: 'Mock onLoad',
+        script: 'function onLoad() {\n  g_form.setValue("state", 2);\n}',
+      },
+    ],
     v_plugin: [{ sys_id: '81'.repeat(16), name: 'Mock Reports', id: 'com.mock.reports' }],
   };
 }
@@ -427,7 +451,7 @@ export class MockInstance {
   }
 
   private isOrExtends(name: string, ancestor: string): boolean {
-    for (let current: string | undefined = name; current; ) {
+    for (let current: string | undefined = name; current;) {
       if (current === ancestor) return true;
       current = this.options.tables.find((item) => item.name === current)?.parent;
     }
@@ -451,9 +475,7 @@ export class MockInstance {
       }));
     }
     if (name === 'sys_properties') {
-      return timeoutMinutes === null
-        ? []
-        : [{ sys_id: IDS.timeoutProperty, name: 'glide.ui.session_timeout', value: timeoutMinutes }];
+      return timeoutMinutes === null ? [] : [{ sys_id: IDS.timeoutProperty, name: 'glide.ui.session_timeout', value: timeoutMinutes }];
     }
     if (name === 'sys_app_module') return this.options.menu;
     const own = this.options.rowsOf[name];
@@ -537,7 +559,9 @@ export class MockInstance {
     }
     const fails = (name: string) => options.graphqlFails.includes(name) || !options.tables.some((item) => item.name === name);
     if (options.graphqlFailsWholeRequest && lookups.some((item) => fails(item.name))) {
-      const errors = lookups.filter((item) => fails(item.name)).map((item) => ({ message: `Unknown field '${item.name}'`, ...where(item.line) }));
+      const errors = lookups
+        .filter((item) => fails(item.name))
+        .map((item) => ({ message: `Unknown field '${item.name}'`, ...where(item.line) }));
       return json({ data: null, errors });
     }
     const data: Record<string, { _rowCount: number } | null> = {};

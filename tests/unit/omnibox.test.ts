@@ -29,7 +29,10 @@ describe('the instance switcher', () => {
     expect(omniboxSuggestions('dev', instances).map((item) => item.content)).toEqual(['dev1', 'mydev']);
     expect(omniboxSuggestions('', instances).map((item) => item.content)).toEqual(['dev1', 'Prod', 'mydev']);
     expect(omniboxSuggestions('pr incident', instances)).toEqual([
-      { content: 'Prod incident', description: '<match>Prod</match> <dim>second.mock.service-now.com, prod</dim> <dim>incident list</dim>' },
+      {
+        content: 'Prod incident',
+        description: '<match>Prod</match> <dim>second.mock.service-now.com, prod</dim> <dim>incident list</dim>',
+      },
     ]);
     expect(omniboxSuggestions('zzz', instances)).toEqual([]);
   });

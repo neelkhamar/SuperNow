@@ -44,8 +44,7 @@ export default defineContentScript({
 
   async main(ctx) {
     const { host, origin } = location;
-    const ask = <T extends Message['type']>(message: Extract<Message, { type: T }>) =>
-      readAnswer<T>(browser.runtime.sendMessage(message));
+    const ask = <T extends Message['type']>(message: Extract<Message, { type: T }>) => readAnswer<T>(browser.runtime.sendMessage(message));
 
     const readToken = () => ask({ type: 'token.get' });
     const client = createClient({ origin, readToken: async () => (await readToken()).token });

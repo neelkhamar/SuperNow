@@ -105,7 +105,10 @@ export function createStore(area: StorageArea, now: () => number = Date.now) {
       const result = parseSettings(raw);
       return result.ok
         ? { settings: result.settings, problem: null }
-        : { settings: defaultSettings(), problem: `The saved settings could not be used, so the defaults are in use. ${result.problems[0] ?? ''}`.trim() };
+        : {
+            settings: defaultSettings(),
+            problem: `The saved settings could not be used, so the defaults are in use. ${result.problems[0] ?? ''}`.trim(),
+          };
     },
     /** Refuses settings that do not pass the same check. */
     async setSettings(settings: Settings): Promise<void> {

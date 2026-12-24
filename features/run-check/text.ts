@@ -13,7 +13,8 @@ export function cleanMessage(text: string): string {
 
 /** Says in plain words why a check failed. */
 export function explain(error: unknown): string {
-  if (error instanceof SessionExpired) return 'You are logged out, or the instance refused the session token. Log in, reload the tab and run the check again.';
+  if (error instanceof SessionExpired)
+    return 'You are logged out, or the instance refused the session token. Log in, reload the tab and run the check again.';
   if (error instanceof NoAccess) return 'Your role cannot read this (HTTP 403).';
   if (error instanceof InstanceError) return `The instance returned an error twice (HTTP ${error.status}).`;
   if (error instanceof NetworkError) return 'Could not reach the instance.';

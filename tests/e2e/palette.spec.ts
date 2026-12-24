@@ -1,6 +1,18 @@
 import type { browser } from 'wxt/browser';
 import { HOST, IDS, ORIGIN, TOKEN, defaultTables } from '../mock/instance';
-import { dialog, expect, expectNewTab, listsLoaded, openInstance, resultRows, resultsSettled, searchBox, searchFor, test, toast } from './fixtures';
+import {
+  dialog,
+  expect,
+  expectNewTab,
+  listsLoaded,
+  openInstance,
+  resultRows,
+  resultsSettled,
+  searchBox,
+  searchFor,
+  test,
+  toast,
+} from './fixtures';
 
 declare const chrome: typeof browser;
 
@@ -90,7 +102,12 @@ test('the first row is chosen, and the arrow keys move through the rows and arou
   await expectNewTab(tabs, before, `${ORIGIN}/${all[1]}_list.do`);
 });
 
-test('a shortcut with a colon searches its table, and Enter during the wait opens the first record', async ({ home, toggle, tabs, instance }) => {
+test('a shortcut with a colon searches its table, and Enter during the wait opens the first record', async ({
+  home,
+  toggle,
+  tabs,
+  instance,
+}) => {
   await toggle(home);
   await searchBox(home).fill('si: ajax');
   await home.keyboard.press('Enter');
@@ -122,7 +139,11 @@ test.describe('a shortcut table the role cannot read', () => {
   });
 });
 
-test('settings apply at once: production hides Extend timeout, and a feature that is off is not shown', async ({ home, toggle, worker }) => {
+test('settings apply at once: production hides Extend timeout, and a feature that is off is not shown', async ({
+  home,
+  toggle,
+  worker,
+}) => {
   const save = (settings: object) => worker.evaluate((value) => chrome.storage.local.set({ settings: value }), { version: 1, ...settings });
   const extend = dialog(home).getByRole('button', { name: 'Extend instance timeout to 1 day' });
   await toggle(home);
@@ -205,10 +226,16 @@ for (const batch of ['base64', 'missing'] as const) {
   });
 }
 
-test('stores only the table list, the menu, table names and how lookups work: no token and no record ids', async ({ home, toggle, worker }) => {
+test('stores only the table list, the menu, table names and how lookups work: no token and no record ids', async ({
+  home,
+  toggle,
+  worker,
+}) => {
   await searchFor(home, toggle, IDS.customAsset);
   const read = () => worker.evaluate(() => chrome.storage.local.get(null));
-  await expect.poll(async () => Object.keys(await read()).sort()).toEqual([`lookup:${HOST}`, `menu:${HOST}`, `sysidTables:${HOST}`, `tables:${HOST}`]);
+  await expect
+    .poll(async () => Object.keys(await read()).sort())
+    .toEqual([`lookup:${HOST}`, `menu:${HOST}`, `sysidTables:${HOST}`, `tables:${HOST}`]);
   const stored = JSON.stringify(await read());
   for (const secret of [TOKEN, ...Object.values(IDS)]) expect(stored).not.toContain(secret);
 });
@@ -217,58 +244,88 @@ test('every visible button in the palette and toasts does something', async ({ h
   const list = `${ORIGIN}/incident_list.do?sysparm_query=active%3Dtrue`;
   const states: Array<[string, () => Promise<void>]> = [
     ['empty palette', () => toggle(home)],
-    ['sys_id typed', async () => {
-      await toggle(home);
-      await searchBox(home).fill(IDS.incident);
-    }],
-    ['command typed', async () => {
-      await toggle(home);
-      await searchBox(home).fill('stats.do');
-      await resultsSettled(home);
-      await expect(resultRows(home)).toHaveCount(1);
-    }],
-    ['table typed', async () => {
-      await toggle(home);
-      await listsLoaded(worker, HOST);
-      await searchBox(home).fill('u_vehicle');
-      await resultsSettled(home);
-      await expect(resultRows(home)).toHaveCount(1);
-    }],
-    ['menu page typed', async () => {
-      await toggle(home);
-      await listsLoaded(worker, HOST);
-      await searchBox(home).fill('create new');
-      await resultsSettled(home);
-      await expect(resultRows(home)).toHaveCount(1);
-    }],
-    ['record number typed', async () => {
-      await toggle(home);
-      await searchBox(home).fill('INC0010001');
-    }],
-    ['question', async () => {
-      await toggle(home);
-      await dialog(home).getByRole('button', { name: 'Clear cache' }).click();
-    }],
-    ['full search', async () => {
-      await searchFor(home, toggle, IDS.missing);
-      await expect(home.getByRole('button', { name: 'Cancel search' })).toBeVisible();
-    }],
-    ['error', async () => {
-      instance.options.loggedIn = false;
-      await searchFor(home, toggle, IDS.incident);
-      await expect(home.getByRole('alert')).toBeVisible();
-    }],
+    [
+      'sys_id typed',
+      async () => {
+        await toggle(home);
+        await searchBox(home).fill(IDS.incident);
+      },
+    ],
+    [
+      'command typed',
+      async () => {
+        await toggle(home);
+        await searchBox(home).fill('stats.do');
+        await resultsSettled(home);
+        await expect(resultRows(home)).toHaveCount(1);
+      },
+    ],
+    [
+      'table typed',
+      async () => {
+        await toggle(home);
+        await listsLoaded(worker, HOST);
+        await searchBox(home).fill('u_vehicle');
+        await resultsSettled(home);
+        await expect(resultRows(home)).toHaveCount(1);
+      },
+    ],
+    [
+      'menu page typed',
+      async () => {
+        await toggle(home);
+        await listsLoaded(worker, HOST);
+        await searchBox(home).fill('create new');
+        await resultsSettled(home);
+        await expect(resultRows(home)).toHaveCount(1);
+      },
+    ],
+    [
+      'record number typed',
+      async () => {
+        await toggle(home);
+        await searchBox(home).fill('INC0010001');
+      },
+    ],
+    [
+      'question',
+      async () => {
+        await toggle(home);
+        await dialog(home).getByRole('button', { name: 'Clear cache' }).click();
+      },
+    ],
+    [
+      'full search',
+      async () => {
+        await searchFor(home, toggle, IDS.missing);
+        await expect(home.getByRole('button', { name: 'Cancel search' })).toBeVisible();
+      },
+    ],
+    [
+      'error',
+      async () => {
+        instance.options.loggedIn = false;
+        await searchFor(home, toggle, IDS.incident);
+        await expect(home.getByRole('alert')).toBeVisible();
+      },
+    ],
     // The last ones, as the page stays a list from here on.
-    ['list page', async () => {
-      if (home.url() !== list) await openInstance(home, list);
-      await fire('shortcut', home);
-      await expect(dialog(home).getByRole('button', { name: 'Copy current query' })).toBeVisible();
-    }],
-    ['filtering a list', async () => {
-      await fire('shortcut', home);
-      await dialog(home).getByRole('button', { name: 'Filter this list' }).click();
-      await expect(searchBox(home)).toHaveValue('active=true');
-    }],
+    [
+      'list page',
+      async () => {
+        if (home.url() !== list) await openInstance(home, list);
+        await fire('shortcut', home);
+        await expect(dialog(home).getByRole('button', { name: 'Copy current query' })).toBeVisible();
+      },
+    ],
+    [
+      'filtering a list',
+      async () => {
+        await fire('shortcut', home);
+        await dialog(home).getByRole('button', { name: 'Filter this list' }).click();
+        await expect(searchBox(home)).toHaveValue('active=true');
+      },
+    ],
   ];
   Object.assign(instance.options, { slowTables: ['u_filler_000'], slowMs: 1500 });
   const buttons = home.locator('supernow-palette').getByRole('button');

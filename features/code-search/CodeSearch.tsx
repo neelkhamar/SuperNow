@@ -20,9 +20,11 @@ type State =
   | { phase: 'failed'; text: string };
 
 const MAX_TERM = 200;
-const AGAIN = 'The ServiceNow tab this page was opened from was closed or left the instance. Open code search again from the palette there.';
+const AGAIN =
+  'The ServiceNow tab this page was opened from was closed or left the instance. Open code search again from the palette there.';
 const kinds = CODE_TABLES.map(({ label }) => `${label}s`);
-const listText = (items: readonly string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`);
+const listText = (items: readonly string[]) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1) ?? ''}`;
 
 /** The text, with each place where the term is found marked, without regard to case. */
 export function marked(text: string, term: string): ReactNode[] {
@@ -98,7 +100,13 @@ export function CodeSearch({ tabId, readTab, search }: Props) {
 
   const known = tabId === null ? null : host;
   const status =
-    state.phase === 'searching' ? [`Searching for "${state.term}"…`] : state.phase === 'done' ? summary(state.term, state.results) : state.phase === 'failed' ? [state.text] : [];
+    state.phase === 'searching'
+      ? [`Searching for "${state.term}"…`]
+      : state.phase === 'done'
+        ? summary(state.term, state.results)
+        : state.phase === 'failed'
+          ? [state.text]
+          : [];
 
   return (
     <section className="code-search" aria-labelledby="code-search-title">

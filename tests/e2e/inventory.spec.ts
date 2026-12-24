@@ -177,7 +177,7 @@ async function optionsPage({ context, worker }: Tools): Promise<Page> {
 
 async function welcomePage({ context, worker }: Tools): Promise<Page> {
   const page = await extensionPage(context, worker, 'welcome.html');
-  await expect(page.getByRole('heading', { name: '1. Import your team\'s settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "1. Import your team's settings" })).toBeVisible();
   return page;
 }
 
@@ -283,7 +283,15 @@ const CONTROLS: Record<string, (tools: Tools) => Promise<void>> = {
     await tools.toggle(home);
     await listsLoaded(worker, HOST);
     instance.options.tables.push({ name: 'u_zebra_crossing', label: 'Zebra Crossing', parent: '' });
-    instance.options.menu.push({ sys_id: '9'.repeat(32), title: 'Zebra Report', name: '', link_type: 'DIRECT', filter: '', query: 'zebra_report.do', active: 'true' });
+    instance.options.menu.push({
+      sys_id: '9'.repeat(32),
+      title: 'Zebra Report',
+      name: '',
+      link_type: 'DIRECT',
+      filter: '',
+      query: 'zebra_report.do',
+      active: 'true',
+    });
     await searchBox(home).fill('zebra');
     await expect(dialog(home)).toContainText('No results found');
     await home.getByRole('button', { name: 'Refresh table and menu lists' }).click();
@@ -370,7 +378,8 @@ const CONTROLS: Record<string, (tools: Tools) => Promise<void>> = {
       await expect(searchBox(home)).toHaveValue('');
       instance.log.length = 0;
       await searchBox(home).fill('mock');
-      const asked = () => instance.log.map((request) => new URL(request.url)).filter((url) => url.searchParams.get('sysparm_query')?.includes('LIKEmock'));
+      const asked = () =>
+        instance.log.map((request) => new URL(request.url)).filter((url) => url.searchParams.get('sysparm_query')?.includes('LIKEmock'));
       await expect.poll(() => asked().map((url) => url.pathname)).toEqual([`/api/now/table/${table}`]);
       await searchBox(home).fill('');
       await home.keyboard.press('Backspace');
@@ -568,7 +577,12 @@ const CONTROLS: Record<string, (tools: Tools) => Promise<void>> = {
     await fill({ 'Name, instance 1': 'dev1', 'Host, instance 1': HOST });
     await options.getByRole('button', { name: 'Add shortcut' }).click();
     await expect(options.getByRole('textbox', { name: 'Search fields, shortcut 9' })).toHaveValue('name');
-    await fill({ 'Key, shortcut 9': 'inc', 'Label, shortcut 9': 'Incidents', 'Table, shortcut 9': 'incident', 'Search fields, shortcut 9': 'number, short_description' });
+    await fill({
+      'Key, shortcut 9': 'inc',
+      'Label, shortcut 9': 'Incidents',
+      'Table, shortcut 9': 'incident',
+      'Search fields, shortcut 9': 'number, short_description',
+    });
     await options.getByRole('button', { name: 'Add prefix' }).click();
     await fill({ 'Prefix, prefix 2': 'CHG', 'Table, prefix 2': 'change_request' });
     await options.getByRole('button', { name: 'Add link command' }).click();
@@ -578,8 +592,14 @@ const CONTROLS: Record<string, (tools: Tools) => Promise<void>> = {
     expect(await storedSettings(worker)).toEqual({
       ...defaultSettings(),
       instances: [{ alias: 'dev1', host: HOST, env: 'dev' }],
-      shortcuts: [...DEFAULT_SHORTCUTS, { key: 'inc', label: 'Incidents', table: 'incident', searchFields: ['number', 'short_description'] }],
-      numberPrefixes: [{ prefix: 'KB', table: 'kb_knowledge' }, { prefix: 'CHG', table: 'change_request' }],
+      shortcuts: [
+        ...DEFAULT_SHORTCUTS,
+        { key: 'inc', label: 'Incidents', table: 'incident', searchFields: ['number', 'short_description'] },
+      ],
+      numberPrefixes: [
+        { prefix: 'KB', table: 'kb_knowledge' },
+        { prefix: 'CHG', table: 'change_request' },
+      ],
       linkCommands: [{ label: 'Logs', path: '/syslog_list.do' }],
     });
     await home.bringToFront();
@@ -817,13 +837,11 @@ const CONTROLS: Record<string, (tools: Tools) => Promise<void>> = {
     await expect.poll(grouped).toEqual([[HOME, 'dev1 green']]);
     await openInstance(await context.newPage(), `${ORIGIN}/sys_user_list.do`);
     await openInstance(await context.newPage(), `${SECOND_ORIGIN}/home.do`);
-    await expect
-      .poll(grouped)
-      .toEqual([
-        [HOME, 'dev1 green'],
-        [`${ORIGIN}/sys_user_list.do`, 'dev1 green'],
-        [`${SECOND_ORIGIN}/home.do`, 'second.mock grey'],
-      ]);
+    await expect.poll(grouped).toEqual([
+      [HOME, 'dev1 green'],
+      [`${ORIGIN}/sys_user_list.do`, 'dev1 green'],
+      [`${SECOND_ORIGIN}/home.do`, 'second.mock grey'],
+    ]);
     const groups = await worker.evaluate(() => chrome.tabGroups.query({}));
     expect(groups).toHaveLength(2);
   },
@@ -967,7 +985,9 @@ const CONTROLS: Record<string, (tools: Tools) => Promise<void>> = {
     await expect(list).toBeVisible();
     await typeScript(editor, 'var unsaved;');
     await list.selectOption('Count users');
-    await expect(editor.getByRole('group', { name: 'Question' })).toContainText('The script in the editor is not saved. Open Count users in its place?');
+    await expect(editor.getByRole('group', { name: 'Question' })).toContainText(
+      'The script in the editor is not saved. Open Count users in its place?',
+    );
     await editor.getByRole('button', { name: 'Open', exact: true }).click();
     await expect(scriptText(editor)).toHaveText('gs.info(1);');
     await expect(scriptBox(home)).toHaveValue('gs.info(1);');
@@ -1049,7 +1069,9 @@ const CONTROLS: Record<string, (tools: Tools) => Promise<void>> = {
     await expect(page.locator('.hits h3')).toHaveText(['MockUtils Script Include', 'Mock close rule Business Rule']);
     await expect(page.locator('.lines li')).toHaveText(['4var gr = new GlideRecord(table);', "2var gr = new GlideRecord('task');"]);
     await expect(page.locator('mark')).toHaveText(['GlideRecord', 'GlideRecord']);
-    const asked = tools.instance.api('/api/sn_codesearch/code_search/search').map((request) => new URL(request.url).searchParams.get('term'));
+    const asked = tools.instance
+      .api('/api/sn_codesearch/code_search/search')
+      .map((request) => new URL(request.url).searchParams.get('term'));
     expect(asked).toEqual(['GlideRecord']);
   },
 
@@ -1149,7 +1171,12 @@ test('the tested controls and their addresses are those in PLAN.md section 2', (
     .split('\n')
     .filter((line) => line.startsWith('|'))
     .slice(2)
-    .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()))
+    .map((line) =>
+      line
+        .split('|')
+        .slice(1, -1)
+        .map((cell) => cell.trim()),
+    )
     .map(([control = '', result = '', phase = '']) => ({ control, result, phase: Number.parseInt(phase, 10) }))
     .filter((row) => row.phase <= CURRENT_PHASE || row.control in CONTROLS);
   expect(Object.keys(CONTROLS).sort()).toEqual(rows.map((row) => row.control).sort());

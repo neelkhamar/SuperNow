@@ -95,7 +95,9 @@ test.describe('the XML viewer', () => {
     await openInstance(home, ORIGIN + FORM);
     await fire('shortcut', home);
     await button(home, 'View XML').click();
-    await expect(panel(home, 'JSON').getByText('The XML page was refused, so this is the record from the Table API, as JSON.')).toBeVisible();
+    await expect(
+      panel(home, 'JSON').getByText('The XML page was refused, so this is the record from the Table API, as JSON.'),
+    ).toBeVisible();
     await expect(panel(home, 'JSON').locator('.cm-content')).toContainText('"short_description": "Printer jammed"');
     await panel(home, 'JSON').getByRole('button', { name: 'Copy', exact: true }).click();
     await expect(panel(home, 'JSON').getByText('JSON copied.')).toBeVisible();
@@ -141,7 +143,11 @@ test.describe('the XML viewer', () => {
         expect(place && place.x >= 0 && place.x + place.width <= 400).toBe(true);
       }
       // No line runs off the side: long lines wrap.
-      expect(await panel(home).locator('.cm-scroller').evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+      expect(
+        await panel(home)
+          .locator('.cm-scroller')
+          .evaluate((element) => element.scrollWidth <= element.clientWidth),
+      ).toBe(true);
     });
   }
 });
