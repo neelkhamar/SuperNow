@@ -8,6 +8,7 @@ This file lists the changes that users will notice. The format follows [Keep a C
 
 - The extension is now built in the `dist` folder instead of `.output`, which a Mac hides.
 - The palette opens in the middle of the page, and stays there while the results change.
+- The first letter typed in the palette answers faster on an instance with thousands of tables.
 
 ### Fixed
 
