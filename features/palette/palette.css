@@ -27,13 +27,16 @@ button {
   z-index: 2147483646;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  padding: 28px 12px 12px;
+  align-items: center;
+  padding: 12px;
   background: rgb(10 16 32 / 0.5);
 }
 .palette {
   width: min(880px, 100%);
-  max-height: 100%;
+  /* A steady height keeps the panel in the middle while the results change; long lists scroll inside. */
+  height: min(560px, 100%);
+  /* Its size is fixed, so a change inside it lays out the panel only, not the page under it. */
+  contain: strict;
   display: flex;
   flex-direction: column;
   padding: 18px;
@@ -92,7 +95,21 @@ button {
 .icon:hover {
   background: var(--soft);
 }
+/* Rows drawn once while idle, so the first key is not the first time (see Palette.tsx). Laid out, never shown. */
+.warm {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: min(880px, 100%);
+  height: min(560px, 100%);
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  contain: strict;
+}
 .results {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
   margin-top: 16px;
   padding: 3px;

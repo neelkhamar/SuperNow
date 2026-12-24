@@ -75,6 +75,8 @@ function Dialog({ control, handlers, data: dataStore, live, page: readPage }: Pr
   const dialog = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  // Whether the list is scrolled to its top, from its own scroll events, so knowing it costs no layout.
+  const listAtTop = useRef(true);
   const pressedBackdrop = useRef(false);
 
   const view = useMemo(() => (data ? paletteView(data) : null), [data]);
@@ -186,11 +188,26 @@ function Dialog({ control, handlers, data: dataStore, live, page: readPage }: Pr
   }, [view, query, quick]);
 
   // Build the fuzzy index while the browser has nothing else to do, so the first pause does not wait for it.
+  // Then draw one list of results there, hidden, so the first key of a search does not pay for the first
+  // rows ever drawn: on a large instance that made the first key take over 100 ms, and the others half that.
+  const [warm, setWarm] = useState<readonly Result[] | null>(null);
   useEffect(() => {
     if (!view) return;
-    const idle = requestIdleCallback(() => view.search.prepare(), { timeout: 2000 });
+    const idle = requestIdleCallback(
+      () => {
+        view.search.prepare();
+        setWarm(view.search.quick('e'));
+      },
+      { timeout: 2000 },
+    );
     return () => cancelIdleCallback(idle);
   }, [view]);
+  useEffect(() => {
+    if (!warm) return;
+    // Drawn once is enough: take the rows away at the next quiet moment.
+    const idle = requestIdleCallback(() => setWarm(null), { timeout: 1000 });
+    return () => cancelIdleCallback(idle);
+  }, [warm]);
 
   // Search the shortcut's table as the text changes, and stop when the palette closes.
   useEffect(() => live.update(scope, text), [live, scope, text]);
@@ -217,6 +234,9 @@ function Dialog({ control, handlers, data: dataStore, live, page: readPage }: Pr
   }, [view]);
 
   useEffect(() => {
+    // The first row of a list at its top is in view already. Scrolling to it anyway made the browser
+    // lay out the whole new list during the first key of a search, which took 30 ms on a large instance.
+    if (chosen === 0 && listAtTop.current) return;
     list.current?.querySelector(`[data-row="${chosen}"]`)?.scrollIntoView({ block: 'nearest' });
   }, [chosen]);
 
@@ -418,7 +438,14 @@ function Dialog({ control, handlers, data: dataStore, live, page: readPage }: Pr
             <RefreshIcon />
           </button>
         </div>
-        <div className="results" ref={list} aria-busy={busy}>
+        <div
+          className="results"
+          ref={list}
+          aria-busy={busy}
+          onScroll={(event) => {
+            listAtTop.current = event.currentTarget.scrollTop === 0;
+          }}
+        >
           {body}
         </div>
         <div className="spoken" aria-live="polite">
@@ -426,6 +453,14 @@ function Dialog({ control, handlers, data: dataStore, live, page: readPage }: Pr
         </div>
         <p className="foot">{foot}</p>
       </div>
+      {warm && (
+        // Outside the dialog, hidden and inert: no one can see, reach or read these rows.
+        <div className="warm" aria-hidden="true" inert>
+          {warm.map((result, index) => (
+            <ResultRow key={result.key} result={result} index={index} rowClass={() => 'row'} run={() => undefined} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

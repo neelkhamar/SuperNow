@@ -1,3 +1,12 @@
+/* The line icons of ui/icons.tsx. */
+.glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Tokens from docs/palette-preview.html. System fonts only: no outside requests. */
 :host,
 :root {

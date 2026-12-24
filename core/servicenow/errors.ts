@@ -14,12 +14,26 @@ export class RecordNotFound extends Error {
   }
 }
 
-/** HTTP 403: the user's role cannot read this. */
+/** HTTP 403: the instance refused the request for this user. */
 export class NoAccess extends Error {
   override name = 'NoAccess';
-  constructor() {
+  constructor(
+    /** ServiceNow's own words for why, when it gave any. Shown as text only (see reasonText). */
+    readonly reason = '',
+  ) {
     super('Your role cannot read this table.');
   }
+}
+
+/**
+ * Why a request was refused, in ServiceNow's words with the HTTP status: " (HTTP 403: Operation
+ * Failed: ...)". Shown in a toast to the person whose request it was, as text.
+ */
+export function reasonText(error: NoAccess | RequestError): string {
+  const status = error instanceof NoAccess ? 403 : error.status;
+  const reason = (error instanceof NoAccess ? error.reason : error.detail).replace(/\s+/g, ' ').trim();
+  const shown = reason.length > 200 ? `${reason.slice(0, 200)}…` : reason;
+  return shown ? ` (HTTP ${status}: ${shown})` : ` (HTTP ${status})`;
 }
 
 /** HTTP 429 or 5xx, after one retry. */

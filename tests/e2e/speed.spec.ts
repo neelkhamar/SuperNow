@@ -108,6 +108,15 @@ test.describe('speed on a large, slow instance', () => {
   });
 });
 
+/** A key whose handling took over 16 ms, as Chrome's Event Timing API reports it. */
+interface SlowEvent {
+  name: string;
+  duration: number;
+  /** Milliseconds since the page started. */
+  at: number;
+  waitHandleDraw: number[];
+}
+
 /**
  * The palette on a large instance: 6,000 tables and 3,000 menu pages, already
  * stored. Chrome's Event Timing API reports every key whose handling took more
@@ -122,10 +131,17 @@ test.describe('palette speed on a large instance', () => {
     // A new page: nothing in memory, the lists in storage.
     await openInstance(home, `${ORIGIN}/home.do`);
     await home.evaluate(() => {
-      const scope = window as unknown as { slow: Array<{ name: string; duration: number }> };
+      const scope = window as unknown as { slow: SlowEvent[] };
       scope.slow = [];
       new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) scope.slow.push({ name: entry.name, duration: entry.duration });
+        for (const entry of list.getEntries() as PerformanceEventTiming[]) {
+          const { name, duration, startTime, processingStart, processingEnd } = entry;
+          // Where the time went: waiting for the page, our handlers, then layout and paint.
+          const parts = [processingStart - startTime, processingEnd - processingStart, startTime + duration - processingEnd].map(
+            Math.round,
+          );
+          scope.slow.push({ name, duration, at: Math.round(startTime), waitHandleDraw: parts });
+        }
       }).observe({ type: 'event', durationThreshold: 16 } as PerformanceObserverInit);
     });
 
@@ -147,10 +163,10 @@ test.describe('palette speed on a large instance', () => {
     await expect(resultRows(home).first().locator('strong')).toHaveText(/^Table 123/);
     await home.waitForTimeout(400);
 
-    const slow = await home.evaluate(() => (window as unknown as { slow: Array<{ name: string; duration: number }> }).slow);
+    const slow = await home.evaluate(() => (window as unknown as { slow: SlowEvent[] }).slow);
     const keys = slow.filter((entry) => /^key|^input/.test(entry.name));
     const slowest = Math.max(0, ...keys.map((entry) => entry.duration));
-    const timings = { openMs: open, typeAndAnswerMs: answered, slowestKeyMs: slowest, keysOver16Ms: keys.length };
+    const timings = { openMs: open, typeAndAnswerMs: answered, slowestKeyMs: slowest, keysOver16Ms: keys.length, keys };
     mkdirSync('test-results', { recursive: true });
     writeFileSync(join('test-results', 'palette-speed.json'), `${JSON.stringify(timings, null, 2)}\n`);
     await test.info().attach('palette speed', { body: JSON.stringify(timings, null, 2), contentType: 'application/json' });

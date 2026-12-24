@@ -9,7 +9,11 @@ export interface Toast {
 const ERROR_LIFE_MS = 7000;
 
 export interface ToastStore {
-  /** Shows one toast in place of the current one. An error closes itself after 7 seconds, an info toast after its lifeMs. */
+  /**
+   * Shows one toast in place of the current one. An error closes itself after 7 seconds, unless it
+   * has a button: then it stays until it is closed or replaced, so there is time to read it and choose.
+   * An info toast closes after its lifeMs.
+   */
   show: (toast: Toast) => void;
   clear: () => void;
   current: () => Toast | null;
@@ -30,7 +34,7 @@ export function createToastStore(): ToastStore {
   return {
     show(next) {
       set(next);
-      const life = next.kind === 'error' ? ERROR_LIFE_MS : next.lifeMs;
+      const life = next.kind === 'error' ? (next.action ? undefined : ERROR_LIFE_MS) : next.lifeMs;
       if (life !== undefined) timer = setTimeout(() => set(null), life);
     },
     clear: () => set(null),

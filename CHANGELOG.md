@@ -7,6 +7,12 @@ This file lists the changes that users will notice. The format follows [Keep a C
 ### Changed
 
 - The extension is now built in the `dist` folder instead of `.output`, which a Mac hides.
+- The palette opens in the middle of the page, and stays there while the results change.
+- The first letter typed in the palette answers faster on an instance with thousands of tables.
+
+### Fixed
+
+- "Extend instance timeout to 1 day" no longer says "You need the admin role" whenever the instance refuses. It says whether reading or changing the property was refused and gives ServiceNow's reason. When the change is refused, **Open the property** opens the property's own form.
 
 ## [0.4.0] - 2026-12-24
 

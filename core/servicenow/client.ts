@@ -181,7 +181,7 @@ export function createClient(deps: ClientDeps): SnClient {
         if (token === used) token = null;
         continue;
       }
-      if (status === 403) throw new NoAccess();
+      if (status === 403) throw new NoAccess(errorReason(parsed));
       if (status === 429 || status >= 500) {
         // A write may have been saved before the error, so it is never sent twice.
         if (retried || request.write) throw new InstanceError(status);
@@ -302,6 +302,13 @@ function isLoginPage(response: Response, contentType: string, expect: Expect, te
 function errorMessage(json: unknown): string {
   const error = (json as { error?: { message?: unknown } } | null | undefined)?.error;
   return typeof error?.message === 'string' ? error.message : '';
+}
+
+/** ServiceNow's message and its detail, such as "Operation Failed: ACL Exception Update Failed due to security constraints". */
+function errorReason(json: unknown): string {
+  const error = (json as { error?: { message?: unknown; detail?: unknown } } | null | undefined)?.error;
+  const words = [error?.message, error?.detail].filter((text): text is string => typeof text === 'string' && text.trim() !== '');
+  return words.join(': ');
 }
 
 /** Reads plain values, and the `{value}` or `{link, value}` form. */
