@@ -441,6 +441,25 @@ const CONTROLS: Record<string, (tools: Tools) => Promise<void>> = {
     expect(await tabs()).toEqual(before);
   },
 
+  // Reported on a real instance: the REST change was refused for an admin (PLAN.md section 14).
+  'Toast "Open the property", shown when the instance refuses the timeout change': async (tools) => {
+    const { home, instance, tabs } = tools;
+    instance.options.timeoutWrites = 'forbidden';
+    await tools.toggle(home);
+    await dialog(home).getByRole('button', { name: 'Extend instance timeout to 1 day' }).click();
+    await expect(dialog(home)).toContainText('Extend the session timeout to 1 day?');
+    await home.keyboard.press('ArrowDown');
+    await home.keyboard.press('Enter');
+    await expect(toast(home)).toContainText(
+      'The instance refused the change (HTTP 403: Operation Failed). You can change glide.ui.session_timeout on its own form instead.',
+    );
+    expect(instance.options.timeoutMinutes).toBe('30');
+    const before = await tabs();
+    await toast(home).getByRole('button', { name: 'Open the property' }).click();
+    await expect(toast(home)).toHaveCount(0);
+    await expectNewTab(tabs, before, `${ORIGIN}/sys_properties.do?sys_id=${IDS.timeoutProperty}`);
+  },
+
   'sys_id + Enter': async ({ home, toggle, tabs }) => {
     const before = await tabs();
     await toggle(home);

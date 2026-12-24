@@ -113,6 +113,18 @@ describe('the one write: setSessionTimeout', () => {
     expect(instance.options.timeoutMinutes).toBe('30');
   });
 
+  it("keeps ServiceNow's message and detail of a refusal, for the person to read", async () => {
+    const body = {
+      error: { message: 'Operation Failed', detail: 'ACL Exception Update Failed due to security constraints' },
+      status: 'failure',
+    };
+    const refused = () => new Response(JSON.stringify(body), { status: 403, headers: { 'content-type': 'application/json' } });
+    const { client } = clientWith(vi.fn<typeof fetch>(() => Promise.resolve(refused())));
+    const error = await client.list('sys_properties', listOptions).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(NoAccess);
+    expect((error as NoAccess).reason).toBe('Operation Failed: ACL Exception Update Failed due to security constraints');
+  });
+
   it('fails when reading back shows the old value', async () => {
     const { client } = setup({ timeoutWrites: 'ignored' });
     await expect(client.setSessionTimeout(1440)).rejects.toBeInstanceOf(NotSaved);

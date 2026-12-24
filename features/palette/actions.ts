@@ -150,6 +150,13 @@ export function createActions(deps: ActionDeps): ActionHandlers {
         instance: host,
         env: envFor(settings, host),
         toasts,
+        open: async (path) => {
+          try {
+            await deps.openTab(path, 'new');
+          } catch {
+            toasts.show({ kind: 'error', text: 'The page could not be opened. Reload this page and try again.' });
+          }
+        },
         ask: (question) => {
           asked = true;
           done();

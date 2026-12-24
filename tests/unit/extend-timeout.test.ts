@@ -5,7 +5,7 @@ import { extendTimeout } from '@/features/palette/extend-timeout';
 import { CLEAR_CACHE, linkQuestion } from '@/features/palette/questions';
 import { createToastStore } from '@/ui/toast-store';
 import type { MockOptions } from '../mock/instance';
-import { HOST } from '../mock/instance';
+import { HOST, IDS } from '../mock/instance';
 import { setup } from './helpers';
 
 /** Runs the flow and answers the question, recording what the user saw. */
@@ -15,18 +15,23 @@ async function run(changes: Partial<MockOptions> = {}, answer = true, env: Env =
   const shown: string[] = [];
   toasts.subscribe(() => shown.push(toasts.current()?.text ?? ''));
   const questions: Question[] = [];
+  const opened: string[] = [];
   await extendTimeout({
     client: parts.client,
     instance: HOST,
     env,
     toasts,
+    open: (path) => {
+      opened.push(path);
+      return Promise.resolve();
+    },
     ask: (question) => {
       questions.push(question);
       return Promise.resolve(answer);
     },
   });
   const writes = parts.instance.log.filter((request) => request.method !== 'GET');
-  return { parts, shown, questions, writes, last: toasts.current() };
+  return { parts, shown, questions, writes, opened, toasts, last: toasts.current() };
 }
 
 describe('Extend instance timeout to 1 day', () => {
@@ -72,14 +77,39 @@ describe('Extend instance timeout to 1 day', () => {
     expect(shown.at(-1)).toBe('Session timeout is now 1 day.');
   });
 
+  // Reported on a real instance: an admin was told they needed the admin role. The toast now gives ServiceNow's own reason.
   it.each<[string, Partial<MockOptions>, string]>([
-    ['the role may not change it', { timeoutWrites: 'forbidden' }, 'You need the admin role to change this.'],
-    ['the role may not read it', { forbidden: ['sys_properties'] }, 'You need the admin role to change this.'],
+    [
+      'the instance refuses to read it',
+      { forbidden: ['sys_properties'] },
+      'The instance did not let SuperNow read glide.ui.session_timeout (HTTP 403: Operation Failed).',
+    ],
     ['the instance does not keep it', { timeoutWrites: 'ignored' }, 'The instance did not keep the new value.'],
     ['the session has ended', { loggedIn: false }, 'Your ServiceNow session has expired. Log in and try again.'],
   ])('shows a red toast when %s', async (_, changes, text) => {
     const { last } = await run(changes);
     expect(last).toEqual({ kind: 'error', text });
+  });
+
+  it("gives ServiceNow's reason when the change is refused, and offers the property's own form", async () => {
+    const { last, opened, toasts, parts } = await run({ timeoutWrites: 'forbidden' });
+    expect(last).toMatchObject({
+      kind: 'error',
+      text: 'The instance refused the change (HTTP 403: Operation Failed). You can change glide.ui.session_timeout on its own form instead.',
+      action: { label: 'Open the property' },
+    });
+    expect(parts.instance.options.timeoutMinutes).toBe('30');
+    expect(opened).toEqual([]);
+    last?.action?.run();
+    expect(opened).toEqual([`/sys_properties.do?sys_id=${IDS.timeoutProperty}`]);
+    expect(toasts.current()).toBeNull();
+  });
+
+  it('offers the property list, filtered to its name, when the property does not exist and cannot be created', async () => {
+    const { last, opened } = await run({ timeoutMinutes: null, timeoutWrites: 'forbidden' });
+    expect(last?.text).toMatch(/^The instance refused the change \(HTTP 403: Operation Failed\)\./);
+    last?.action?.run();
+    expect(opened).toEqual(['/sys_properties_list.do?sysparm_query=name%3Dglide.ui.session_timeout']);
   });
 
   it('does nothing on production, where the palette does not offer it', async () => {
@@ -121,6 +151,13 @@ describe('toasts', () => {
       expect(toasts.current()?.text).toBe('Done.');
       vi.advanceTimersByTime(1);
       expect(toasts.current()).toBeNull();
+      // An error closes after 7 seconds, unless it has a button to choose.
+      toasts.show({ kind: 'error', text: 'Failed.' });
+      vi.advanceTimersByTime(7000);
+      expect(toasts.current()).toBeNull();
+      toasts.show({ kind: 'error', text: 'Refused.', action: { label: 'Open', run: () => undefined } });
+      vi.advanceTimersByTime(60_000);
+      expect(toasts.current()?.text).toBe('Refused.');
     } finally {
       vi.useRealTimers();
     }
