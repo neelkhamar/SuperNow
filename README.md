@@ -287,7 +287,7 @@ Then:
 
 More details:
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): how to set up, make a change, test on a real instance and release a version
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to set up, make a change and release a version
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version
 - [SECURITY.md](SECURITY.md): how to report a security problem
 - [config/team-settings.example.json](config/team-settings.example.json): a sample team settings file
