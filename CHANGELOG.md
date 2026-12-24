@@ -7,6 +7,7 @@ This file lists the changes that users will notice. The format follows [Keep a C
 ### Changed
 
 - The extension is now built in the `dist` folder instead of `.output`, which a Mac hides.
+- The palette opens in the middle of the page, and stays there while the results change.
 
 ## [0.4.0] - 2026-12-24
 

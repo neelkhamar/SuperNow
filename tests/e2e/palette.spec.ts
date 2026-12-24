@@ -82,6 +82,26 @@ test('text that matches nothing says so, and Enter keeps the palette open', asyn
   expect(await tabs()).toEqual(before);
 });
 
+// Changed by the user: the palette opens in the middle of the page, not near the top (PLAN.md section 6.1).
+test('opens in the middle of the page, and stays there while the results change', async ({ home, toggle }) => {
+  const middle = async () => {
+    const box = await dialog(home).boundingBox();
+    return box && { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2), height: Math.round(box.height) };
+  };
+  const { width, height } = home.viewportSize() ?? { width: 0, height: 0 };
+  await toggle(home);
+  const empty = await middle();
+  expect(empty).toEqual({ x: Math.round(width / 2), y: Math.round(height / 2), height: 560 });
+  for (const text of ['s', 'zzqqxxyy', '']) {
+    await searchBox(home).fill(text);
+    await resultsSettled(home);
+    expect(await middle(), `with "${text}" typed`).toEqual(empty);
+  }
+  // In a short window it fits, with the same margin above and below.
+  await home.setViewportSize({ width: 1000, height: 400 });
+  expect(await dialog(home).boundingBox()).toMatchObject({ y: 12, height: 376 });
+});
+
 test('the first row is chosen, and the arrow keys move through the rows and around the ends', async ({ home, toggle, tabs, worker }) => {
   await toggle(home);
   await listsLoaded(worker, HOST);
